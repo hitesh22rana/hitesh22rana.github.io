@@ -14,15 +14,63 @@
     };
     updateControls();
     button.hidden = false;
-    button.addEventListener('click', () => {
-      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = preference;
+
+    // Circular theme reveal via View Transitions (as in chronoverse#304): the new
+    // theme is applied inside the callback so its snapshot already shows it, and
+    // a circle expands from the toggle centre over the held old page.
+    let target = root.dataset.theme;
+    let reveal = null;
+    let request = 0;
+    const clearReveal = () => {
+      delete root.dataset.themeTransition;
+      root.style.removeProperty('--theme-reveal-x');
+      root.style.removeProperty('--theme-reveal-y');
+      root.style.removeProperty('--theme-reveal-radius');
+    };
+    const applyTheme = (next) => {
+      preference = next;
+      root.dataset.theme = next;
       try { localStorage.setItem('theme', preference); } catch { /* Toggle still works without persistence. */ }
       updateControls();
+    };
+    button.addEventListener('click', () => {
+      const next = target === 'dark' ? 'light' : 'dark';
+      target = next;
+      const mine = ++request;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof document.startViewTransition !== 'function') {
+        try { reveal?.skipTransition(); } catch { /* Already finished. */ }
+        reveal = null;
+        clearReveal();
+        applyTheme(next);
+        return;
+      }
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 24;
+      root.dataset.themeTransition = 'true';
+      root.style.setProperty('--theme-reveal-x', `${x}px`);
+      root.style.setProperty('--theme-reveal-y', `${y}px`);
+      root.style.setProperty('--theme-reveal-radius', `${radius}px`);
+      // A second click mid-reveal skips the running snapshot instead of stacking.
+      try { reveal?.skipTransition(); } catch { /* Already finished. */ }
+      let transition;
+      try {
+        transition = document.startViewTransition(() => {
+          if (request !== mine) return; // Skipping does not cancel a superseded callback.
+          applyTheme(next);
+        });
+      } catch { clearReveal(); applyTheme(next); return; }
+      reveal = transition;
+      transition.finished.catch(() => undefined).finally(() => {
+        if (reveal === transition) reveal = null;
+        if (request === mine) clearReveal();
+      });
     });
     system.addEventListener('change', () => {
       if (!preference) {
         root.dataset.theme = system.matches ? 'dark' : 'light';
+        target = root.dataset.theme;
         updateControls();
       }
     });

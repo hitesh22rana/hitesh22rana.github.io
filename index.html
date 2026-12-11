@@ -70,6 +70,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
     <script src="theme.js"></script>
+    <script src="gsap.min.js" defer></script>
     <script src="motion.js" defer></script>
     <link rel="stylesheet" href="style.css">
   </head>
@@ -91,6 +92,7 @@
 
       <main id="main">
         <section id="about" class="intro" aria-labelledby="name">
+          <div class="hero-spot" aria-hidden="true"></div>
           <h1 id="name">Hi, I'm Hitesh Rana<span class="accent">.</span></h1>
           <p>I build backend systems and developer tools, mostly in Go. Currently at <a href="https://about.mercari.com/en/">Mercari</a>, working on fraud and risk systems.</p>
           <p>I'm interested in distributed systems, database internals, and making software easier to operate. Outside work, I tend to build things around scheduling, messaging, and the tools I wish I had.</p>
