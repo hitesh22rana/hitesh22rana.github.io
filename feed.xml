@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Hitesh Rana — Portfolio updates</title>
+    <title>Hitesh Rana</title>
     <link>https://hitesh22rana.github.io/</link>
-    <description>Projects and engineering updates from Hitesh Rana.</description>
+    <description>Blog posts, projects and engineering updates from Hitesh Rana.</description>
     <language>en</language>
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Postgres is a queue, until it isn't</title>
+      <link>https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0530</pubDate>
+      <description>A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.</description>
+    </item>
     <item>
       <title>Project stacks and production impact</title>
       <link>https://hitesh22rana.github.io/#projects</link>

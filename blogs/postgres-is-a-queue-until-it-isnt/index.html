@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rGGNKLrnoeX6bC0RSS60wzdBa59WPR806693MQ1n2uo='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Postgres is a queue, until it isn't | Hitesh Rana">
+    <meta property="og:description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Postgres is a queue, until it isn't | Hitesh Rana">
+    <meta name="twitter:description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="../../theme.js"></script>
+    <script src="../../gsap.min.js" defer></script>
+    <script src="../../motion.js" defer></script>
+    <link rel="stylesheet" href="../../style.css">
+    <meta property="article:published_time" content="2026-12-23">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Postgres is a queue, until it isn't",
+  "description": "A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.",
+  "datePublished": "2026-12-23",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/"
+}</script>
+    <title>Postgres is a queue, until it isn't | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2026-12-23">23 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
+          <h1>Postgres is a queue, until it isn't</h1>
+          <p class="lede">A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.</p>
+
+          <p>Most job queues start life as a table and a cron job that polls it. Then someone says the word Kafka in a design review, and six months later the team is running a cluster to move a few hundred jobs a minute.</p>
+          <p>I like Postgres. It is my favourite piece of software, mostly because it does the boring parts reliably and tells you the truth when something is wrong. So when I need a queue, my first question is usually whether the database I already run can be the queue. Often it can. The interesting part is working out where that stops being true, because it does stop, and it tends to stop at the worst possible time.</p>
+          <p>This is the pattern I reach for, the parts around it that people forget, and the signs that you have outgrown it.</p>
+
+          <h2>The smallest queue that works</h2>
+          <p>You need a table, an index, and one query that several workers can run at the same time without stepping on each other.</p>
+          <figure class="code"><figcaption>the table, and an index that only holds unlocked work</figcaption><pre tabindex="0" role="region" aria-label="Code: the table, and an index that only holds unlocked work"><code><span class="tok-k">create</span> <span class="tok-k">table</span> jobs (
+  id           <span class="tok-t">bigint</span> <span class="tok-k">generated</span> <span class="tok-k">always</span> <span class="tok-k">as</span> <span class="tok-k">identity</span> <span class="tok-k">primary</span> <span class="tok-k">key</span>,
+  kind         <span class="tok-t">text</span> <span class="tok-k">not</span> <span class="tok-k">null</span>,
+  payload      <span class="tok-t">jsonb</span> <span class="tok-k">not</span> <span class="tok-k">null</span>,
+  run_at       <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now(),
+  attempts     <span class="tok-t">int</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-n">0</span>,
+  locked_until <span class="tok-t">timestamptz</span>,
+  locked_by    <span class="tok-t">text</span>,
+  created_at   <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now()
+);
+
+<span class="tok-k">create</span> <span class="tok-k">index</span> jobs_ready_idx
+  <span class="tok-k">on</span> jobs (run_at, id)
+  <span class="tok-k">where</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>;</code></pre></figure>
+          <p>Claiming work looks like this:</p>
+          <figure class="code"><figcaption>claiming one job, as a lease</figcaption><pre tabindex="0" role="region" aria-label="Code: claiming one job, as a lease"><code><span class="tok-k">update</span> jobs
+<span class="tok-k">set</span> locked_until = now() + <span class="tok-k">interval</span> <span class="tok-s">&#x27;30 seconds&#x27;</span>,
+    locked_by = <span class="tok-n">$1</span>,
+    attempts = attempts + <span class="tok-n">1</span>
+<span class="tok-k">where</span> id = (
+  <span class="tok-k">select</span> id
+  <span class="tok-k">from</span> jobs
+  <span class="tok-k">where</span> run_at &lt;= now()
+    <span class="tok-k">and</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
+    <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>
+  <span class="tok-k">order</span> <span class="tok-k">by</span> run_at, id
+  <span class="tok-k">for</span> <span class="tok-k">update</span> <span class="tok-k">skip</span> <span class="tok-k">locked</span>
+  <span class="tok-k">limit</span> <span class="tok-n">1</span>
+)
+<span class="tok-k">returning</span> id, kind, payload, attempts;</code></pre></figure>
+          <p><code>for update skip locked</code> is the whole trick. Each worker locks the row it picked. Other workers skip locked rows instead of waiting behind them, so ten workers get ten different jobs instead of forming a queue to read the queue. It has been in Postgres since 9.5, which means it is older than most of the systems people replace it with.</p>
+          <figure class="diagram" tabindex="0" data-motion="claim" aria-label="Scrollable diagram: three workers claiming rows from one jobs table">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">Three workers claiming rows from one jobs table</title>
+<desc id="d1d">Worker A locks row 1. Worker B skips the locked row and locks row 2. Worker C finds row 3 already leased and gets nothing until that lease expires and a sweep resets it.</desc>
+<g class="svg-box claim-worker claim-worker-a"><rect x="8" y="24" width="118" height="44" rx="8"/><text x="67" y="51" text-anchor="middle">worker A</text></g>
+<g class="svg-box claim-worker claim-worker-b"><rect x="8" y="104" width="118" height="44" rx="8"/><text x="67" y="131" text-anchor="middle">worker B</text></g>
+<g class="svg-box svg-dim claim-worker claim-worker-c"><rect x="8" y="184" width="118" height="44" rx="8"/><text x="67" y="211" text-anchor="middle">worker C</text></g>
+<path class="svg-line svg-accent-line claim-line claim-line-a" d="M126 46 C 250 46, 330 52, 448 58"/>
+<path class="svg-line claim-line claim-line-b" d="M126 126 C 250 126, 330 128, 448 130"/>
+<path class="svg-line svg-dashed claim-line claim-line-c" d="M126 206 C 250 206, 330 204, 448 202"/>
+<path class="svg-arrow claim-arrow claim-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow claim-arrow claim-arrow-b" d="M440 124 L452 130 L440 136 z"/>
+<path class="svg-arrow claim-arrow claim-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label svg-accent-text claim-label claim-label-a" x="252" y="38">locks row 1</text>
+<text class="svg-label claim-label claim-label-b" x="222" y="118">skips row 1, locks row 2</text>
+<text class="svg-label svg-muted-text claim-label claim-label-c" x="228" y="196">row 3 leased, waits</text>
+<g class="svg-table">
+<rect x="452" y="16" width="220" height="220" rx="10"/>
+<path d="M452 52h220M452 124h220M452 196h220"/>
+<text class="svg-table-head" x="470" y="40">jobs</text>
+<text x="470" y="84">row 1</text><text class="svg-accent-text claim-status claim-status-a" x="652" y="84" text-anchor="end">locked by A</text>
+<text x="470" y="156">row 2</text><text class="claim-status claim-status-b" x="652" y="156" text-anchor="end">locked by B</text>
+<text class="svg-muted-text" x="470" y="222">row 3</text><text class="svg-muted-text claim-status claim-status-c" x="652" y="222" text-anchor="end">lease not expired</text>
+</g>
+</svg>
+<figcaption>Skip locked, in one picture. Nobody queues behind anybody else.</figcaption>
+</figure>
+          <p>Two details in that query matter more than they look.</p>
+          <p>First, the claim is a lease, not a flag. <code>locked_until</code> says "I own this job until this time", not "I own this job". If the worker dies, the lease expires and the job becomes claimable again. The cost is that a slow worker can lose its job to another worker and both can run it. So the work itself has to be idempotent, or check a fencing token before it commits anything. A queue that can deliver twice is normal. A queue that pretends it cannot is a bug waiting for a deploy.</p>
+          <p>Second, <code>attempts</code> is incremented at claim time, not at failure time. If a worker crashes hard enough that it cannot record its own failure, the attempt still counts. That is how you avoid a poison job that kills every worker that touches it and then politely asks to be retried forever.</p>
+          <p>Expired leases need one small helper. Notice that the claim query only looks for <code>locked_until is null</code>, which is exactly what the partial index holds. A row whose lease expired is not in that index, so reclaiming it inside the claim query would mean scanning past the index you built for the purpose. Instead, run a periodic sweeper that resets expired leases back to null. It is also the natural dead-letter checkpoint: rows that have burned through their attempts do not get reset or claimed again, the sweeper moves them aside for a human to look at. The claim query carries the same attempts limit, so a job that fails gracefully, with its worker alive to record the failure, stops being claimed too instead of looping through backoff forever.</p>
+          <figure class="code"><figcaption>the sweeper: expired leases become ready work again</figcaption><pre tabindex="0" role="region" aria-label="Code: the sweeper: expired leases become ready work again"><code><span class="tok-c">-- every few seconds, from one worker or a cron job</span>
+<span class="tok-k">update</span> jobs
+<span class="tok-k">set</span> locked_until = <span class="tok-k">null</span>,
+    locked_by = <span class="tok-k">null</span>
+<span class="tok-k">where</span> locked_until &lt; now()
+  <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>;
+
+<span class="tok-c">-- exhausted rows move aside</span>
+<span class="tok-c">-- (dead_letter_jobs mirrors jobs, minus the identity</span>
+<span class="tok-c">-- column, which generates its own)</span>
+<span class="tok-k">with</span> exhausted <span class="tok-k">as</span> (
+  <span class="tok-k">delete</span> <span class="tok-k">from</span> jobs
+  <span class="tok-k">where</span> attempts &gt;= <span class="tok-n">5</span>
+    <span class="tok-k">and</span> (locked_until <span class="tok-k">is</span> <span class="tok-k">null</span> <span class="tok-k">or</span> locked_until &lt; now())
+  <span class="tok-k">returning</span> *
+)
+<span class="tok-k">insert</span> <span class="tok-k">into</span> dead_letter_jobs
+  (kind, payload, run_at, attempts, locked_until, locked_by, created_at)
+<span class="tok-k">select</span> kind, payload, run_at, attempts, locked_until, locked_by, created_at
+<span class="tok-k">from</span> exhausted;</code></pre></figure>
+          <p>Run it every few seconds and the worst case is a dead worker's job waiting out the rest of its lease, up to 30 seconds here, plus one sweep interval before it is claimable again, and then a poll or a notification before someone actually picks it up. That is a fair price for keeping the claim query and the index in agreement.</p>
+          <p>When the job succeeds, delete the row, with the same ownership guard: <code>delete from jobs where id = $1 and locked_by = $2 and attempts = $3</code>. When it fails, push <code>run_at</code> forward with backoff and clear the lock:</p>
+          <figure class="code"><figcaption>failing a job, with backoff</figcaption><pre tabindex="0" role="region" aria-label="Code: failing a job, with backoff"><code><span class="tok-k">update</span> jobs
+<span class="tok-k">set</span> run_at = now() + (<span class="tok-k">interval</span> <span class="tok-s">&#x27;5 seconds&#x27;</span> * power(<span class="tok-n">2</span>, attempts)),
+    locked_until = <span class="tok-k">null</span>,
+    locked_by = <span class="tok-k">null</span>
+<span class="tok-k">where</span> id = <span class="tok-n">$1</span>
+  <span class="tok-k">and</span> locked_by = <span class="tok-n">$2</span>
+  <span class="tok-k">and</span> attempts = <span class="tok-n">$3</span>;</code></pre></figure>
+          <p>The <code>locked_by</code> and <code>attempts</code> checks stop a worker whose lease expired from deleting or overwriting the state of the worker that took over. <code>attempts</code> matters because worker names get reused: a restarted worker with the same name reclaiming its own job would pass a name-only check, but every claim increments <code>attempts</code>, so the value returned at claim time works as a fencing token. Small thing. Easy to forget. Expensive to debug.</p>
+
+          <h2>Waking workers up</h2>
+          <p>Polling works. Poll every second and your worst case latency is about a second, which is fine for sending email and not fine for anything a user is staring at.</p>
+          <p><code>LISTEN</code> and <code>NOTIFY</code> are the usual answer. A trigger, or the inserting transaction itself, sends a notification. Workers block on it instead of polling.</p>
+          <figure class="code"><figcaption>notify on insert, listen in the worker</figcaption><pre tabindex="0" role="region" aria-label="Code: notify on insert, listen in the worker"><code><span class="tok-c">-- producer, in the same transaction as the insert</span>
+<span class="tok-k">insert</span> <span class="tok-k">into</span> jobs (kind, payload) <span class="tok-k">values</span> (<span class="tok-s">&#x27;send_email&#x27;</span>, <span class="tok-n">$1</span>);
+<span class="tok-k">select</span> pg_notify(<span class="tok-s">&#x27;jobs&#x27;</span>, <span class="tok-s">&#x27;send_email&#x27;</span>);
+
+<span class="tok-c">-- worker, once per connection</span>
+<span class="tok-k">listen</span> jobs;</code></pre></figure>
+          <p>Three things to know before you build on this.</p>
+          <p>Notifications are transactional. They are delivered when the transaction commits, and dropped if it rolls back. That is exactly what you want. A worker never wakes up for a job that does not exist yet.</p>
+          <p>Notifications are not durable. If no worker is listening when one fires, it is gone. So <code>NOTIFY</code> can only ever be a hint to go and look. The table is the truth. Workers still need a slow poll as a backstop, or a restart turns into lost wakeups and jobs that sit there until someone notices.</p>
+          <p>The payload is small, under 8000 bytes, and you should keep it smaller than that. Send the job kind, or nothing. The worker reads the row anyway.</p>
+          <p>Used that way, <code>LISTEN</code>/<code>NOTIFY</code> gives you near instant pickup with polling as the safety net. Used as the delivery mechanism itself, it gives you a queue that loses messages quietly, which is the worst kind.</p>
+
+          <h2>Advisory locks, for the jobs that must not overlap</h2>
+          <p>Some work is not "run this once" but "never run two of these at the same time". A nightly reconciliation. A migration. A leader election among three replicas where only one should be scheduling.</p>
+          <p>Advisory locks fit that shape:</p>
+          <figure class="code"><figcaption>one runner at a time, by agreement</figcaption><pre tabindex="0" role="region" aria-label="Code: one runner at a time, by agreement"><code><span class="tok-c">-- returns true if this session got the lock</span>
+<span class="tok-k">select</span> pg_try_advisory_lock(hashtext(<span class="tok-s">&#x27;nightly-reconciliation&#x27;</span>));</code></pre></figure>
+          <p>Session level advisory locks are held until you release them or the session ends. That second part is the feature. If the process dies, the connection closes and the lock frees itself. There is also a transaction level variant, <code>pg_try_advisory_xact_lock</code>, which releases at commit or rollback and is harder to leak.</p>
+          <p>Two warnings from experience. Advisory locks are cooperative. They only stop code that asks for the same lock, so they are a convention, not a fence. And if you go through a transaction pooling proxy like PgBouncer in transaction mode, session level locks are a trap, because your session is not really yours between transactions. Use the transaction level variant there, or bypass the pooler for that connection.</p>
+
+          <h2>Where it starts to hurt</h2>
+          <p>None of the above is exotic. It will carry a surprising amount of load. The problems arrive in a fairly predictable order.</p>
+          <p><strong>Dead tuples and vacuum.</strong> A queue table is the worst workload you can give MVCC. Every claim is an update. Every completion is a delete. The table churns constantly, and vacuum has to keep up with removing the dead row versions. When it falls behind, the table bloats, the ready index fills with entries pointing at dead rows, and the claim query that used to take a millisecond starts scanning past corpses to find live work. Autovacuum tuning helps. A partial index helps more. Partitioning by time and dropping old partitions helps most, because dropping a partition is instant and vacuum never has to visit it, though that is a schema change of its own: the partition key has to join the primary key, so the identity id above does not survive it unchanged. But notice what is happening: you are now tuning a database to behave like a log. That is a sign, not a solution.</p>
+          <figure class="diagram" tabindex="0" aria-label="Scrollable diagram: the queue churn loop">
+<svg viewBox="0 0 680 168" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">The queue churn loop</title>
+<desc id="d2d">Insert, claim as an update, complete as a delete, dead tuples, then vacuum. When vacuum falls behind, the table bloats and claims slow down.</desc>
+<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="svg-arrow"/></marker></defs>
+<g class="svg-box"><rect x="8" y="34" width="112" height="56" rx="8"/><text x="64" y="68" text-anchor="middle">insert</text></g>
+<path class="svg-line" d="M120 62h18" marker-end="url(#arr2)"/>
+<g class="svg-box"><rect x="140" y="34" width="112" height="56" rx="8"/><text x="196" y="62" text-anchor="middle">claim</text><text class="svg-sub" x="196" y="80" text-anchor="middle">update</text></g>
+<path class="svg-line" d="M252 62h18" marker-end="url(#arr2)"/>
+<g class="svg-box"><rect x="272" y="34" width="112" height="56" rx="8"/><text x="328" y="62" text-anchor="middle">complete</text><text class="svg-sub" x="328" y="80" text-anchor="middle">delete</text></g>
+<path class="svg-line" d="M384 62h18" marker-end="url(#arr2)"/>
+<g class="svg-box"><rect x="404" y="34" width="112" height="56" rx="8"/><text x="460" y="68" text-anchor="middle">dead tuples</text></g>
+<path class="svg-line" d="M516 62h18" marker-end="url(#arr2)"/>
+<g class="svg-box svg-accent-box"><rect x="536" y="34" width="112" height="56" rx="8"/><text x="592" y="68" text-anchor="middle">vacuum</text></g>
+<path class="svg-line svg-dashed" d="M592 90 C 592 140, 120 140, 64 96" marker-end="url(#arr2)"/>
+<text class="svg-label svg-muted-text" x="340" y="158" text-anchor="middle">falls behind: bloat, slower claims</text>
+</svg>
+<figcaption>Every job is an update and a delete. Vacuum pays for both.</figcaption>
+</figure>
+          <p><strong>Polling load.</strong> Every idle worker polling every second is a query against your primary. Fifty workers is fifty queries a second doing nothing, plus the index scans behind them. <code>NOTIFY</code> reduces this. It does not remove the backstop poll, and it does nothing for the claim query itself, which every worker runs on every job.</p>
+          <p><strong>Throughput ceiling.</strong> Each claim is a transaction that locks a row, updates indexes and writes WAL. That is real work per job, on the same primary that serves your application traffic. A few hundred jobs a second is comfortable. Thousands a second, sustained, and the queue is now competing with the product for the same disk and the same CPU. Kafka moves bytes. Postgres moves transactions. For a queue, bytes are cheaper.</p>
+          <p><strong>Ordering.</strong> <code>order by run_at, id</code> gives you roughly oldest first. It does not give you strict ordering, and <code>skip locked</code> actively works against it, because a locked head of line job gets skipped and later jobs run first. If you need ordering per key, say per user or per account, you end up with partitioning logic, sequence checks and head of line blocking handling in application code. That is doable. It is also rebuilding a partitioned log, badly, inside a table.</p>
+          <p><strong>Fan-out.</strong> One event, twenty consumers, each with its own position and its own replay needs. In Postgres that is twenty tables, or one table and twenty cursor rows and a lot of careful cleanup so a slow consumer does not block retention for everyone. A log does this natively. A table does it with effort and apologies.</p>
+          <p><strong>Retention and replay.</strong> Deleting a job when it completes is clean, until someone asks what happened last Tuesday, or wants to replay last week's events into a new consumer. Then you wish you had kept an append only log. You can keep completed rows for a while, but that makes the bloat problem worse, which is the trade you were trying to avoid.</p>
+
+          <h2>When Kafka earns its keep</h2>
+          <p>I work with Kafka. <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a>, the job scheduler I build on the side, uses it as the backbone between services. So this is not an argument that Kafka is overkill in general. It is an argument that it should earn the operational cost, because the cost is real: brokers, storage, rebalancing, schema discipline, and a new way for things to be down at 3 a.m.</p>
+          <p>Kafka earns it when some combination of these is true:</p>
+          <ul class="post-list">
+            <li>Sustained throughput in the thousands of messages a second or more, where per message transactions on your primary stop being free.</li>
+            <li>Several independent consumers reading the same stream at their own pace, including consumers that do not exist yet.</li>
+            <li>You need replay. Rebuilding a read model, backfilling a new feature, reprocessing after a bug. A retained log makes this a config change instead of a data recovery project.</li>
+            <li>Ordering per key matters and you want the platform to hold that line.</li>
+            <li>The stream is the product, or close to it. Events other teams build on, with retention measured in days or weeks.</li>
+          </ul>
+          <p>If none of that sounds like your system, and your queue is "run these jobs, roughly in order, a few hundred a minute", Postgres is probably already the right answer and the extra cluster is a liability you volunteered for.</p>
+          <p>There is a middle path worth naming. The transactional outbox pattern writes events into a Postgres table in the same transaction as the business change, then a relay publishes them to Kafka. You get atomicity with your data and a real log downstream, without dual writes. If you later outgrow the table queue, the outbox is usually the bridge, and the jobs table you already have is most of the way there.</p>
+
+          <h2>The honest summary</h2>
+          <p>Postgres is a good queue for the same reason it is a good database. Transactions, indexes, constraints, and tooling you already trust, applied to a problem that is mostly "pick a row nobody else has picked".</p>
+          <p>It stops being a good queue when the workload stops looking like rows and starts looking like a stream. High churn, many consumers, replay, strict per key ordering, throughput that competes with your primary. At that point you are not avoiding Kafka. You are implementing a worse one inside your database, and paying for it in vacuum lag.</p>
+          <p>Use the table. Watch the bloat. Know which sign you are waiting for.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>

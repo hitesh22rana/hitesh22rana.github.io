@@ -1,17 +1,18 @@
 # Hitesh Rana
 
-> Hitesh Rana is a backend engineer at Mercari working on fraud and risk systems. His portfolio covers distributed systems, database internals, Go developer tools, open-source projects, AI-assisted experiments, and engineering contributions.
+> Hitesh Rana is a backend engineer working on fraud and risk systems. His portfolio covers distributed systems, database internals, Go developer tools, open-source projects, AI-assisted experiments, and engineering contributions.
 
-This is a single-page personal portfolio. Project metrics, work history, and outcomes are self-reported professional information, not independent benchmarks. The website is the source for the accompanying Markdown snapshot.
+This is a personal portfolio with a blogs section. Project metrics, work history, and outcomes are self-reported professional information, not independent benchmarks. The website is the source for the accompanying Markdown snapshot.
 
 ## Portfolio
 
-- [Full portfolio in Markdown](./llms-full.txt): Biography, five backend projects with technology stacks and production impact, open-source contributions, Mercari roles, and three AI-assisted experiments with technology stacks.
-- [Website](https://hitesh22rana.github.io/): Original portfolio with about, projects, work, and experiments sections.
+- [Full portfolio in Markdown](./llms-full.txt): Biography, five backend projects with technology stacks and production impact, open-source contributions, Mercari roles, three AI-assisted experiments with technology stacks, and blog posts.
+- [Website](https://hitesh22rana.github.io/): Original portfolio with about, projects, work, experiments, and writings sections.
+- [Writings](https://hitesh22rana.github.io/#writings): Notes on backend systems, databases, and developer tools, written from things built, broken, or reviewed. Posts live under /blogs/<slug>/.
 - [Resume](./resume.pdf): Downloadable professional resume.
 
 ## Optional
 
-- [RSS feed](./feed.xml): Subscribe to project and portfolio updates.
+- [RSS feed](./feed.xml): Subscribe to blog posts, project and portfolio updates.
 - [GitHub](https://github.com/hitesh22rana): Source repositories and open-source work.
 - [LinkedIn](https://www.linkedin.com/in/hitesh22rana/): Professional profile.

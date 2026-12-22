@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  const base = document.currentScript ? new URL('.', document.currentScript.src) : null;
   const system = matchMedia('(prefers-color-scheme: dark)');
   let preference;
   try { preference = localStorage.getItem('theme'); } catch { /* Storage can be disabled. */ }
@@ -9,7 +10,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('theme-toggle');
     const updateControls = () => {
-      document.querySelector('link[rel="icon"]').setAttribute('href', root.dataset.theme === 'dark' ? 'favicon-dark.svg' : 'favicon.svg');
+      const icon = root.dataset.theme === 'dark' ? 'favicon-dark.svg' : 'favicon.svg';
+      document.querySelector('link[rel="icon"]').setAttribute('href', base ? new URL(icon, base).href : icon);
       button.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`);
     };
     updateControls();
