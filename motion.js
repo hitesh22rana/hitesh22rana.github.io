@@ -1,4 +1,22 @@
 (() => {
+  // Reading progress bar (post pages): width follows scroll position.
+  // Runs regardless of motion preferences since it only mirrors scrolling.
+  const progress = document.querySelector('.reading-progress');
+  if (progress) {
+    let ticking = false;
+    const updateProgress = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateProgress); }
+    }, { passive: true });
+    addEventListener('resize', updateProgress);
+    updateProgress();
+  }
+
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !('IntersectionObserver' in window)) return;
 
   // Split a heading into masked words (screen readers keep the intact text).
@@ -27,6 +45,23 @@
   if (nameEl) hero.from('#name .wi', { ...WORD }, 0.1);
   if (document.querySelector('.intro p')) hero.from('.intro p', { ...RISE, stagger: 0.1 }, 0.45);
   if (document.querySelector('.intro .social-links li')) hero.from('.intro .social-links li', { ...POP }, 0.85);
+
+  // Post pages get the same entrance as the home hero: meta rises, the
+  // title words come up through their masks, then the lede and opening
+  // paragraphs rise in sequence. Later sections keep the scroll reveals.
+  const post = document.querySelector('.post');
+  if (post) {
+    const title = post.querySelector('h1');
+    if (title) splitWords(title);
+    const opening = [];
+    for (const el of post.children) {
+      if (el.tagName === 'H2') break;
+      if (el.classList.contains('lede') || (el.tagName === 'P' && !el.classList.contains('post-meta'))) opening.push(el);
+    }
+    if (post.querySelector('.post-meta')) hero.from('.post-meta', { ...RISE }, 0.05);
+    if (title) hero.from('.post h1 .wi', { ...WORD }, 0.15);
+    if (opening.length) hero.from(opening, { ...RISE, stagger: 0.1 }, 0.5);
+  }
 
   // Cursor spotlight in the hero (fine pointers only); fades in on first move.
   const intro = document.querySelector('.intro');
@@ -96,9 +131,9 @@
   // A locks row 1, B skips to row 2, C finds row 3 leased. The markup ships
   // in its finished state and nothing is hidden until the figure first
   // plays, so no-JS, reduced-motion (early return above), a partly visible
-  // figure and print all keep the complete diagram. Plays three cycles
-  // while on screen, pauses on hover or focus, and leaving the viewport
-  // restores the finished state instead of freezing mid-sequence.
+  // figure and print all keep the complete diagram. Plays once while on
+  // screen, hover or not, and leaving the viewport restores the finished
+  // state instead of freezing mid-sequence or replaying on re-entry.
   const claimFigure = document.querySelector('figure[data-motion="claim"]');
   if (claimFigure) {
     const q = (sel) => claimFigure.querySelector(sel);
@@ -108,18 +143,18 @@
       gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
     });
     const finishClaim = () => {
-      lines.forEach((line) => gsap.set(line, { clearProps: 'strokeDasharray,strokeDashoffset' }));
+      lines.forEach((line) => gsap.set(line, { clearProps: 'strokeDasharray,strokeDashoffset,opacity,visibility' }));
       gsap.set(claimFigure.querySelectorAll('.claim-worker, .claim-label, .claim-status, .claim-arrow'),
         { autoAlpha: 1, clearProps: 'opacity,visibility' });
     };
     let claim = null;
+    let claimDone = false;
     const buildClaim = () => {
       armLines();
       claim = gsap.timeline({
-        paused: true, repeat: 2, repeatDelay: 1.8,
+        paused: true,
         defaults: { ease: 'power2.out' },
-        onRepeat: armLines,
-        onComplete: finishClaim,
+        onComplete: () => { claimDone = true; finishClaim(); },
       });
       claim
         .set(claimFigure.querySelectorAll('.claim-label, .claim-status, .claim-arrow'), { autoAlpha: 0 })
@@ -144,30 +179,19 @@
         .to({}, { duration: 0.6 });
       return claim;
     };
-    let claimVisible = false;
-    let claimHover = false;
-    let claimFocus = false;
     const syncClaim = () => {
-      if (claimVisible && !claimHover && !claimFocus) {
-        if (!claim) buildClaim();
-        if (claim.time() === 0) armLines();
-        claim.play();
-      } else if (claim) {
-        claim.pause();
-      }
+      if (claimDone) return;
+      if (!claim) buildClaim();
+      if (claim.time() === 0) armLines();
+      claim.play();
     };
-    claimFigure.addEventListener('pointerenter', () => { claimHover = true; syncClaim(); });
-    claimFigure.addEventListener('pointerleave', () => { claimHover = false; syncClaim(); });
-    claimFigure.addEventListener('focusin', () => { claimFocus = true; syncClaim(); });
-    claimFigure.addEventListener('focusout', () => { claimFocus = false; syncClaim(); });
     const claimIO = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        claimVisible = e.isIntersecting;
-        if (e.isIntersecting) {
+        if (e.intersectionRatio >= 0.35) {
           syncClaim();
-        } else if (claim) {
+        } else if (!e.isIntersecting && claim && !claimDone) {
+          claimDone = true;
           claim.pause();
-          claim.seek(0, false);
           finishClaim();
         }
       });

@@ -48,6 +48,7 @@
     <title>Postgres is a queue, until it isn't | Hitesh Rana</title>
   </head>
   <body>
+    <div class="reading-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="page">
       <header>
@@ -66,7 +67,7 @@
 
       <main id="main">
         <article class="post">
-          <p class="post-meta"><a href="../../#writings">blogs</a> · <time datetime="2026-12-23">23 Dec 2026</time> · 7 min read</p>
+          <p class="post-meta"><time datetime="2026-12-23">23 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
           <h1>Postgres is a queue, until it isn't</h1>
           <p class="lede">A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.</p>
 
@@ -77,36 +78,34 @@
           <h2>The smallest queue that works</h2>
           <p>You need a table, an index, and one query that several workers can run at the same time without stepping on each other.</p>
           <figure class="code"><figcaption>the table, and an index that only holds unlocked work</figcaption><pre tabindex="0" role="region" aria-label="Code: the table, and an index that only holds unlocked work"><code><span class="tok-k">create</span> <span class="tok-k">table</span> jobs (
-    id           <span class="tok-t">bigint</span>
-                 <span class="tok-k">generated</span> <span class="tok-k">always</span> <span class="tok-k">as</span> <span class="tok-k">identity</span>
-                 <span class="tok-k">primary</span> <span class="tok-k">key</span>,
-    kind         <span class="tok-t">text</span>        <span class="tok-k">not</span> <span class="tok-k">null</span>,
-    payload      <span class="tok-t">jsonb</span>       <span class="tok-k">not</span> <span class="tok-k">null</span>,
-    run_at       <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now(),
-    attempts     <span class="tok-t">int</span>         <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-n">0</span>,
-    locked_until <span class="tok-t">timestamptz</span>,
-    locked_by    <span class="tok-t">text</span>,
-    created_at   <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now()
+  id           <span class="tok-t">bigint</span> <span class="tok-k">generated</span> <span class="tok-k">always</span> <span class="tok-k">as</span> <span class="tok-k">identity</span> <span class="tok-k">primary</span> <span class="tok-k">key</span>,
+  kind         <span class="tok-t">text</span> <span class="tok-k">not</span> <span class="tok-k">null</span>,
+  payload      <span class="tok-t">jsonb</span> <span class="tok-k">not</span> <span class="tok-k">null</span>,
+  run_at       <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now(),
+  attempts     <span class="tok-t">int</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-n">0</span>,
+  locked_until <span class="tok-t">timestamptz</span>,
+  locked_by    <span class="tok-t">text</span>,
+  created_at   <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now()
 );
 
 <span class="tok-k">create</span> <span class="tok-k">index</span> jobs_ready_idx
-    <span class="tok-k">on</span> jobs (run_at, id)
-    <span class="tok-k">where</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>;</code></pre></figure>
+  <span class="tok-k">on</span> jobs (run_at, id)
+  <span class="tok-k">where</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>;</code></pre></figure>
           <p>Claiming work looks like this:</p>
           <figure class="code"><figcaption>claiming one job, as a lease</figcaption><pre tabindex="0" role="region" aria-label="Code: claiming one job, as a lease"><code><span class="tok-k">update</span> jobs
 <span class="tok-k">set</span> locked_until = now() + <span class="tok-k">interval</span> <span class="tok-s">&#x27;30 seconds&#x27;</span>,
-    locked_by    = <span class="tok-n">$1</span>,
-    attempts     = attempts + <span class="tok-n">1</span>
+    locked_by = <span class="tok-n">$1</span>,
+    attempts = attempts + <span class="tok-n">1</span>
 <span class="tok-k">where</span> id = (
-        <span class="tok-k">select</span> id
-        <span class="tok-k">from</span> jobs
-        <span class="tok-k">where</span> run_at &lt;= now()
-          <span class="tok-k">and</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
-          <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>
-        <span class="tok-k">order</span> <span class="tok-k">by</span> run_at, id
-        <span class="tok-k">for</span> <span class="tok-k">update</span> <span class="tok-k">skip</span> <span class="tok-k">locked</span>
-        <span class="tok-k">limit</span> <span class="tok-n">1</span>
-    )
+  <span class="tok-k">select</span> id
+  <span class="tok-k">from</span> jobs
+  <span class="tok-k">where</span> run_at &lt;= now()
+    <span class="tok-k">and</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
+    <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>
+  <span class="tok-k">order</span> <span class="tok-k">by</span> run_at, id
+  <span class="tok-k">for</span> <span class="tok-k">update</span> <span class="tok-k">skip</span> <span class="tok-k">locked</span>
+  <span class="tok-k">limit</span> <span class="tok-n">1</span>
+)
 <span class="tok-k">returning</span> id, kind, payload, attempts;</code></pre></figure>
           <p><code>for update skip locked</code> is the whole trick. Each worker locks the row it picked. Other workers skip locked rows instead of waiting behind them, so ten workers get ten different jobs instead of forming a queue to read the queue. It has been in Postgres since 9.5, which means it is older than most of the systems people replace it with.</p>
           <figure class="diagram" tabindex="0" data-motion="claim" aria-label="Scrollable diagram: three workers claiming rows from one jobs table">
@@ -143,7 +142,7 @@
           <figure class="code"><figcaption>the sweeper: expired leases become ready work again</figcaption><pre tabindex="0" role="region" aria-label="Code: the sweeper: expired leases become ready work again"><code><span class="tok-c">-- every few seconds, from one worker or a cron job</span>
 <span class="tok-k">update</span> jobs
 <span class="tok-k">set</span> locked_until = <span class="tok-k">null</span>,
-    locked_by    = <span class="tok-k">null</span>
+    locked_by = <span class="tok-k">null</span>
 <span class="tok-k">where</span> locked_until &lt; now()
   <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>;
 
@@ -151,28 +150,21 @@
 <span class="tok-c">-- (dead_letter_jobs mirrors jobs, minus the identity</span>
 <span class="tok-c">-- column, which generates its own)</span>
 <span class="tok-k">with</span> exhausted <span class="tok-k">as</span> (
-    <span class="tok-k">delete</span> <span class="tok-k">from</span> jobs
-    <span class="tok-k">where</span> attempts &gt;= <span class="tok-n">5</span>
-      <span class="tok-k">and</span> (locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
-           <span class="tok-k">or</span> locked_until &lt; now())
-    <span class="tok-k">returning</span> *
+  <span class="tok-k">delete</span> <span class="tok-k">from</span> jobs
+  <span class="tok-k">where</span> attempts &gt;= <span class="tok-n">5</span>
+    <span class="tok-k">and</span> (locked_until <span class="tok-k">is</span> <span class="tok-k">null</span> <span class="tok-k">or</span> locked_until &lt; now())
+  <span class="tok-k">returning</span> *
 )
-<span class="tok-k">insert</span> <span class="tok-k">into</span> dead_letter_jobs (
-    kind, payload, run_at, attempts,
-    locked_until, locked_by, created_at
-)
-<span class="tok-k">select</span>
-    kind, payload, run_at, attempts,
-    locked_until, locked_by, created_at
+<span class="tok-k">insert</span> <span class="tok-k">into</span> dead_letter_jobs
+  (kind, payload, run_at, attempts, locked_until, locked_by, created_at)
+<span class="tok-k">select</span> kind, payload, run_at, attempts, locked_until, locked_by, created_at
 <span class="tok-k">from</span> exhausted;</code></pre></figure>
           <p>Run it every few seconds and the worst case is a dead worker's job waiting out the rest of its lease, up to 30 seconds here, plus one sweep interval before it is claimable again, and then a poll or a notification before someone actually picks it up. That is a fair price for keeping the claim query and the index in agreement.</p>
           <p>When the job succeeds, delete the row, with the same ownership guard: <code>delete from jobs where id = $1 and locked_by = $2 and attempts = $3</code>. When it fails, push <code>run_at</code> forward with backoff and clear the lock:</p>
           <figure class="code"><figcaption>failing a job, with backoff</figcaption><pre tabindex="0" role="region" aria-label="Code: failing a job, with backoff"><code><span class="tok-k">update</span> jobs
-<span class="tok-k">set</span> run_at       = now()
-                   + (<span class="tok-k">interval</span> <span class="tok-s">&#x27;5 seconds&#x27;</span>
-                   * power(<span class="tok-n">2</span>, attempts)),
+<span class="tok-k">set</span> run_at = now() + (<span class="tok-k">interval</span> <span class="tok-s">&#x27;5 seconds&#x27;</span> * power(<span class="tok-n">2</span>, attempts)),
     locked_until = <span class="tok-k">null</span>,
-    locked_by    = <span class="tok-k">null</span>
+    locked_by = <span class="tok-k">null</span>
 <span class="tok-k">where</span> id = <span class="tok-n">$1</span>
   <span class="tok-k">and</span> locked_by = <span class="tok-n">$2</span>
   <span class="tok-k">and</span> attempts = <span class="tok-n">$3</span>;</code></pre></figure>
@@ -182,9 +174,7 @@
           <p>Polling works. Poll every second and your worst case latency is about a second, which is fine for sending email and not fine for anything a user is staring at.</p>
           <p><code>LISTEN</code> and <code>NOTIFY</code> are the usual answer. A trigger, or the inserting transaction itself, sends a notification. Workers block on it instead of polling.</p>
           <figure class="code"><figcaption>notify on insert, listen in the worker</figcaption><pre tabindex="0" role="region" aria-label="Code: notify on insert, listen in the worker"><code><span class="tok-c">-- producer, in the same transaction as the insert</span>
-<span class="tok-k">insert</span> <span class="tok-k">into</span> jobs (kind, payload)
-<span class="tok-k">values</span> (<span class="tok-s">&#x27;send_email&#x27;</span>, <span class="tok-n">$1</span>);
-
+<span class="tok-k">insert</span> <span class="tok-k">into</span> jobs (kind, payload) <span class="tok-k">values</span> (<span class="tok-s">&#x27;send_email&#x27;</span>, <span class="tok-n">$1</span>);
 <span class="tok-k">select</span> pg_notify(<span class="tok-s">&#x27;jobs&#x27;</span>, <span class="tok-s">&#x27;send_email&#x27;</span>);
 
 <span class="tok-c">-- worker, once per connection</span>
@@ -199,9 +189,7 @@
           <p>Some work is not "run this once" but "never run two of these at the same time". A nightly reconciliation. A migration. A leader election among three replicas where only one should be scheduling.</p>
           <p>Advisory locks fit that shape:</p>
           <figure class="code"><figcaption>one runner at a time, by agreement</figcaption><pre tabindex="0" role="region" aria-label="Code: one runner at a time, by agreement"><code><span class="tok-c">-- returns true if this session got the lock</span>
-<span class="tok-k">select</span> pg_try_advisory_lock(
-    hashtext(<span class="tok-s">&#x27;nightly-reconciliation&#x27;</span>)
-);</code></pre></figure>
+<span class="tok-k">select</span> pg_try_advisory_lock(hashtext(<span class="tok-s">&#x27;nightly-reconciliation&#x27;</span>));</code></pre></figure>
           <p>Session level advisory locks are held until you release them or the session ends. That second part is the feature. If the process dies, the connection closes and the lock frees itself. There is also a transaction level variant, <code>pg_try_advisory_xact_lock</code>, which releases at commit or rollback and is harder to leak.</p>
           <p>Two warnings from experience. Advisory locks are cooperative. They only stop code that asks for the same lock, so they are a convention, not a fence. And if you go through a transaction pooling proxy like PgBouncer in transaction mode, session level locks are a trap, because your session is not really yours between transactions. Use the transaction level variant there, or bypass the pooler for that connection.</p>
 
