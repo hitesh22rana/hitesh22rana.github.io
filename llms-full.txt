@@ -1,6 +1,6 @@
 # Hitesh Rana
 
-> Backend engineer at Mercari building backend systems and developer tools, mostly in Go.
+> Backend engineer building backend systems and developer tools, mostly in Go.
 
 Source: https://hitesh22rana.github.io/
 
