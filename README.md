@@ -10,7 +10,7 @@ Hosted on GitHub Pages from the root of the `main` branch. No build step is requ
 
 ## Search and sharing
 
-`index.html` contains canonical, social-card, and Person/ProfilePage metadata. `social-preview.png` is used only for link previews. `robots.txt` and `sitemap.xml` expose the home page, the blogs index, and each post; section anchors are not separate pages.
+`index.html` contains canonical, social-card, and Person/ProfilePage metadata. `social-preview.png` is used only for link previews. `robots.txt` and `sitemap.xml` expose the home page and each post; section anchors are not separate pages.
 
 `llms.txt` links to a Markdown snapshot in `llms-full.txt`. Update that snapshot whenever the biography, projects, work history, or blogs change. If the JSON-LD changes, update its SHA-256 hash in the Content Security Policy too.
 
@@ -18,4 +18,4 @@ Subscribe to portfolio updates at [feed.xml](https://hitesh22rana.github.io/feed
 
 ## Blogs
 
-Posts are hand-written HTML at `blogs/<slug>/index.html`, listed in `blogs/index.html`. There is no build step: code blocks are styled in `style.css` and diagrams are inline SVG in the site palette. When adding a post, also add it to `sitemap.xml`, `feed.xml`, and `llms-full.txt` (the blogs index itself is listed in `llms.txt`). If a post carries JSON-LD, put its SHA-256 hash in that page's Content Security Policy.
+Posts are hand-written HTML at `blogs/<slug>/index.html`, listed in the Writings section of `index.html` (the navbar links there as "blogs"). There is no build step: code blocks are styled in `style.css` and diagrams are inline SVG in the site palette, animated in `motion.js` where it helps (reduced-motion and no-JS keep the finished diagram). The same footer markup is reused on every page, pinned to the bottom by the flex page layout in `style.css`. When adding a post, also add it to `sitemap.xml`, `feed.xml`, and `llms-full.txt`. If a post carries JSON-LD, put its SHA-256 hash in that page's Content Security Policy.

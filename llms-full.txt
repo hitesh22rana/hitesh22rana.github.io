@@ -6,7 +6,7 @@ Source: https://hitesh22rana.github.io/
 
 ## About
 
-I build backend systems and developer tools, mostly in Go. Currently at Mercari , working on fraud and risk systems.
+I build backend systems and developer tools, mostly in Go. Currently at Mercari, working on fraud and risk systems.
 I'm interested in distributed systems, database internals, and making software easier to operate. Outside work, I tend to build things around scheduling, messaging, and the tools I wish I had.
 
 ## Projects
@@ -69,7 +69,7 @@ Built with AI. Called experiments because “production-ready” is still a hypo
 - [surveillance-system](https://github.com/hitesh22rana/surveillance-system): A local-first camera dashboard built on Frigate, with live views, object detection, and manual review of saved snapshots.
   Stack: Python · Frigate · Docker · nginx · PyTorch
 
-## Blogs
+## Writings
 
 - [Postgres is a queue, until it isn't](https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/) (2026-12-23): A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true. Covers the SKIP LOCKED claim pattern with leases, a sweeper for expired leases, LISTEN/NOTIFY limits, advisory locks, vacuum and bloat, ordering and fan-out limits, and when Kafka earns its operational cost.
 

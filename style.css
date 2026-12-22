@@ -38,7 +38,8 @@
 * { box-sizing: border-box; }
 html { scroll-padding-top: 2rem; scroll-behavior: smooth; }
 body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.75 var(--font); -webkit-font-smoothing: antialiased; transition: background-color 220ms ease, color 220ms ease; }
-.page { width: min(100% - 3rem, 44rem); margin: 0 auto; }
+.page { width: min(100% - 3rem, 44rem); margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a:hover { color: var(--accent); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
@@ -91,7 +92,7 @@ h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .contributions li::marker { color: var(--muted); }
 .experience .date, .location { font-size: .875rem; color: var(--muted); margin: 0; }
 .muted { color: var(--muted); font-weight: 400; }
-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; border-top: 1px solid var(--border); padding: 1.5rem 0 2rem; color: var(--muted); font-size: .8125rem; }
+footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; border-top: 1px solid var(--border); padding: 1.5rem 0 2rem; color: var(--muted); font-size: .8125rem; }
 footer .social-links { margin: 0 -10px 0 0; gap: 0; }
 .skip-link { position: absolute; top: -5rem; left: 1rem; padding: .5rem 1rem; background: var(--background); z-index: 1; }
 .skip-link:focus { top: 1rem; }
@@ -162,10 +163,10 @@ p { text-wrap: pretty; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --code-bg: #20211e; --code-muted: #a09f96; }
 }
-nav a[aria-current] { color: var(--strong); }
-.blog-intro { padding-top: 3.5rem; }
+nav a.nav-current { color: var(--strong); }
 .blog-list { list-style: none; padding: 0; margin: 0; }
 .blog-list li { padding: 1.75rem 0; border-top: 1px solid var(--border); }
+.blog-list li:first-child { padding-top: .25rem; border-top: 0; }
 .blog-list li:last-child { border-bottom: 1px solid var(--border); }
 .blog-list p { max-width: 42rem; }
 .blog-title { font-size: 1.375rem; line-height: 1.35; letter-spacing: -.03em; margin: 0 0 .5rem; }
@@ -187,10 +188,11 @@ figure.code figcaption, figure.diagram figcaption { color: var(--muted); font-si
 figure.code figcaption { margin: 0 0 .5rem; }
 figure.code pre { margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.125rem; overflow-x: auto; }
 figure.code code { background: none; padding: 0; border-radius: 0; font-size: .8125rem; line-height: 1.7; color: var(--text); }
-.tok-k { color: var(--accent); font-weight: 550; }
+.tok-k { color: var(--accent); font-weight: 600; }
 .tok-s { color: var(--strong); }
 .tok-n { color: var(--accent); }
-.tok-c { color: var(--code-muted); font-style: normal; }
+.tok-t { color: var(--strong); font-weight: 600; }
+.tok-c { color: var(--code-muted); font-style: italic; }
 figure.diagram { border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.125rem .875rem; background: var(--background); }
 figure.diagram { overflow-x: auto; }
 figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block; }
@@ -209,14 +211,15 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-accent-line { stroke: var(--accent); }
 .svg-dashed { stroke-dasharray: 5 5; }
 .svg-arrow { fill: var(--muted); stroke: none; }
-.footer-link { text-decoration: none; }
 @media print {
-  .post > h2, .post > figure, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .wi, footer, footer .social-links li { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  .claim-worker, .claim-label, .claim-status, .claim-arrow { opacity: 1 !important; visibility: visible !important; }
+  .claim-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+  .claim-line-c { stroke-dasharray: 5 5 !important; }
+  header, .intro p, .intro .social-links li, .post > h2, .post > figure, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .wi, footer, footer .social-links li { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 }
 @media (max-width: 520px) {
   nav { gap: .625rem; }
   .post { padding-top: 2rem; }
-  .blog-intro { padding-top: 2rem; }
   figure.code pre { padding: .875rem; }
   figure.diagram { padding: .875rem .625rem .625rem; }
 }

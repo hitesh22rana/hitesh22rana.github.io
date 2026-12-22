@@ -60,13 +60,13 @@
           <a href="../../#projects">projects</a>
           <a href="../../#work">work</a>
           <a href="../../#experiments">experiments</a>
-          <a href="../" aria-current="true">blogs</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
         </nav>
       </header>
 
       <main id="main">
         <article class="post">
-          <p class="post-meta"><a href="../">blogs</a> · <time datetime="2026-12-23">23 Dec 2026</time> · 7 min read</p>
+          <p class="post-meta"><a href="../../#writings">blogs</a> · <time datetime="2026-12-23">23 Dec 2026</time> · 7 min read</p>
           <h1>Postgres is a queue, until it isn't</h1>
           <p class="lede">A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.</p>
 
@@ -76,58 +76,62 @@
 
           <h2>The smallest queue that works</h2>
           <p>You need a table, an index, and one query that several workers can run at the same time without stepping on each other.</p>
-          <figure class="code"><figcaption>the table, and an index that only holds unlocked work</figcaption><pre tabindex="0"><code><span class="tok-k">create</span> <span class="tok-k">table</span> jobs (
-  id           bigint <span class="tok-k">generated</span> <span class="tok-k">always</span> <span class="tok-k">as</span> <span class="tok-k">identity</span> <span class="tok-k">primary</span> <span class="tok-k">key</span>,
-  kind         text <span class="tok-k">not</span> <span class="tok-k">null</span>,
-  payload      jsonb <span class="tok-k">not</span> <span class="tok-k">null</span>,
-  run_at       timestamptz <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-k">now</span>(),
-  attempts     int <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-n">0</span>,
-  locked_until timestamptz,
-  locked_by    text,
-  created_at   timestamptz <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-k">now</span>()
+          <figure class="code"><figcaption>the table, and an index that only holds unlocked work</figcaption><pre tabindex="0" role="region" aria-label="Code: the table, and an index that only holds unlocked work"><code><span class="tok-k">create</span> <span class="tok-k">table</span> jobs (
+    id           <span class="tok-t">bigint</span>
+                 <span class="tok-k">generated</span> <span class="tok-k">always</span> <span class="tok-k">as</span> <span class="tok-k">identity</span>
+                 <span class="tok-k">primary</span> <span class="tok-k">key</span>,
+    kind         <span class="tok-t">text</span>        <span class="tok-k">not</span> <span class="tok-k">null</span>,
+    payload      <span class="tok-t">jsonb</span>       <span class="tok-k">not</span> <span class="tok-k">null</span>,
+    run_at       <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now(),
+    attempts     <span class="tok-t">int</span>         <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> <span class="tok-n">0</span>,
+    locked_until <span class="tok-t">timestamptz</span>,
+    locked_by    <span class="tok-t">text</span>,
+    created_at   <span class="tok-t">timestamptz</span> <span class="tok-k">not</span> <span class="tok-k">null</span> <span class="tok-k">default</span> now()
 );
 
 <span class="tok-k">create</span> <span class="tok-k">index</span> jobs_ready_idx
-  <span class="tok-k">on</span> jobs (run_at, id)
-  <span class="tok-k">where</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>;</code></pre></figure>
+    <span class="tok-k">on</span> jobs (run_at, id)
+    <span class="tok-k">where</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>;</code></pre></figure>
           <p>Claiming work looks like this:</p>
-          <figure class="code"><figcaption>claiming one job, as a lease</figcaption><pre tabindex="0"><code><span class="tok-k">update</span> jobs
-<span class="tok-k">set</span> locked_until = <span class="tok-k">now</span>() + <span class="tok-k">interval</span> <span class="tok-s">&#x27;30 seconds&#x27;</span>,
-    locked_by = <span class="tok-n">$1</span>,
-    attempts = attempts + <span class="tok-n">1</span>
+          <figure class="code"><figcaption>claiming one job, as a lease</figcaption><pre tabindex="0" role="region" aria-label="Code: claiming one job, as a lease"><code><span class="tok-k">update</span> jobs
+<span class="tok-k">set</span> locked_until = now() + <span class="tok-k">interval</span> <span class="tok-s">&#x27;30 seconds&#x27;</span>,
+    locked_by    = <span class="tok-n">$1</span>,
+    attempts     = attempts + <span class="tok-n">1</span>
 <span class="tok-k">where</span> id = (
-  <span class="tok-k">select</span> id
-  <span class="tok-k">from</span> jobs
-  <span class="tok-k">where</span> run_at &lt;= <span class="tok-k">now</span>()
-    <span class="tok-k">and</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
-    <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>
-  <span class="tok-k">order</span> <span class="tok-k">by</span> run_at, id
-  <span class="tok-k">for</span> <span class="tok-k">update</span> <span class="tok-k">skip</span> <span class="tok-k">locked</span>
-  <span class="tok-k">limit</span> <span class="tok-n">1</span>
-)
+        <span class="tok-k">select</span> id
+        <span class="tok-k">from</span> jobs
+        <span class="tok-k">where</span> run_at &lt;= now()
+          <span class="tok-k">and</span> locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
+          <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>
+        <span class="tok-k">order</span> <span class="tok-k">by</span> run_at, id
+        <span class="tok-k">for</span> <span class="tok-k">update</span> <span class="tok-k">skip</span> <span class="tok-k">locked</span>
+        <span class="tok-k">limit</span> <span class="tok-n">1</span>
+    )
 <span class="tok-k">returning</span> id, kind, payload, attempts;</code></pre></figure>
           <p><code>for update skip locked</code> is the whole trick. Each worker locks the row it picked. Other workers skip locked rows instead of waiting behind them, so ten workers get ten different jobs instead of forming a queue to read the queue. It has been in Postgres since 9.5, which means it is older than most of the systems people replace it with.</p>
-          <figure class="diagram" tabindex="0">
+          <figure class="diagram" tabindex="0" data-motion="claim" aria-label="Scrollable diagram: three workers claiming rows from one jobs table">
 <svg viewBox="0 0 680 252" role="img" aria-labelledby="d1t d1d">
 <title id="d1t">Three workers claiming rows from one jobs table</title>
 <desc id="d1d">Worker A locks row 1. Worker B skips the locked row and locks row 2. Worker C finds row 3 already leased and gets nothing until that lease expires and a sweep resets it.</desc>
-<defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="svg-arrow"/></marker></defs>
-<g class="svg-box"><rect x="8" y="24" width="118" height="44" rx="8"/><text x="67" y="51" text-anchor="middle">worker A</text></g>
-<g class="svg-box"><rect x="8" y="104" width="118" height="44" rx="8"/><text x="67" y="131" text-anchor="middle">worker B</text></g>
-<g class="svg-box svg-dim"><rect x="8" y="184" width="118" height="44" rx="8"/><text x="67" y="211" text-anchor="middle">worker C</text></g>
-<path class="svg-line svg-accent-line" d="M126 46 C 250 46, 330 52, 448 58" marker-end="url(#arr1)"/>
-<path class="svg-line" d="M126 126 C 250 126, 330 128, 448 130" marker-end="url(#arr1)"/>
-<path class="svg-line svg-dashed" d="M126 206 C 250 206, 330 204, 448 202" marker-end="url(#arr1)"/>
-<text class="svg-label svg-accent-text" x="252" y="38">locks row 1</text>
-<text class="svg-label" x="222" y="118">skips row 1, locks row 2</text>
-<text class="svg-label svg-muted-text" x="228" y="196">row 3 leased, waits</text>
+<g class="svg-box claim-worker claim-worker-a"><rect x="8" y="24" width="118" height="44" rx="8"/><text x="67" y="51" text-anchor="middle">worker A</text></g>
+<g class="svg-box claim-worker claim-worker-b"><rect x="8" y="104" width="118" height="44" rx="8"/><text x="67" y="131" text-anchor="middle">worker B</text></g>
+<g class="svg-box svg-dim claim-worker claim-worker-c"><rect x="8" y="184" width="118" height="44" rx="8"/><text x="67" y="211" text-anchor="middle">worker C</text></g>
+<path class="svg-line svg-accent-line claim-line claim-line-a" d="M126 46 C 250 46, 330 52, 448 58"/>
+<path class="svg-line claim-line claim-line-b" d="M126 126 C 250 126, 330 128, 448 130"/>
+<path class="svg-line svg-dashed claim-line claim-line-c" d="M126 206 C 250 206, 330 204, 448 202"/>
+<path class="svg-arrow claim-arrow claim-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow claim-arrow claim-arrow-b" d="M440 124 L452 130 L440 136 z"/>
+<path class="svg-arrow claim-arrow claim-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label svg-accent-text claim-label claim-label-a" x="252" y="38">locks row 1</text>
+<text class="svg-label claim-label claim-label-b" x="222" y="118">skips row 1, locks row 2</text>
+<text class="svg-label svg-muted-text claim-label claim-label-c" x="228" y="196">row 3 leased, waits</text>
 <g class="svg-table">
 <rect x="452" y="16" width="220" height="220" rx="10"/>
 <path d="M452 52h220M452 124h220M452 196h220"/>
 <text class="svg-table-head" x="470" y="40">jobs</text>
-<text x="470" y="84">row 1</text><text class="svg-accent-text" x="652" y="84" text-anchor="end">locked by A</text>
-<text x="470" y="156">row 2</text><text x="652" y="156" text-anchor="end">locked by B</text>
-<text class="svg-muted-text" x="470" y="222">row 3</text><text class="svg-muted-text" x="652" y="222" text-anchor="end">lease not expired</text>
+<text x="470" y="84">row 1</text><text class="svg-accent-text claim-status claim-status-a" x="652" y="84" text-anchor="end">locked by A</text>
+<text x="470" y="156">row 2</text><text class="claim-status claim-status-b" x="652" y="156" text-anchor="end">locked by B</text>
+<text class="svg-muted-text" x="470" y="222">row 3</text><text class="svg-muted-text claim-status claim-status-c" x="652" y="222" text-anchor="end">lease not expired</text>
 </g>
 </svg>
 <figcaption>Skip locked, in one picture. Nobody queues behind anybody else.</figcaption>
@@ -136,39 +140,51 @@
           <p>First, the claim is a lease, not a flag. <code>locked_until</code> says "I own this job until this time", not "I own this job". If the worker dies, the lease expires and the job becomes claimable again. The cost is that a slow worker can lose its job to another worker and both can run it. So the work itself has to be idempotent, or check a fencing token before it commits anything. A queue that can deliver twice is normal. A queue that pretends it cannot is a bug waiting for a deploy.</p>
           <p>Second, <code>attempts</code> is incremented at claim time, not at failure time. If a worker crashes hard enough that it cannot record its own failure, the attempt still counts. That is how you avoid a poison job that kills every worker that touches it and then politely asks to be retried forever.</p>
           <p>Expired leases need one small helper. Notice that the claim query only looks for <code>locked_until is null</code>, which is exactly what the partial index holds. A row whose lease expired is not in that index, so reclaiming it inside the claim query would mean scanning past the index you built for the purpose. Instead, run a periodic sweeper that resets expired leases back to null. It is also the natural dead-letter checkpoint: rows that have burned through their attempts do not get reset or claimed again, the sweeper moves them aside for a human to look at. The claim query carries the same attempts limit, so a job that fails gracefully, with its worker alive to record the failure, stops being claimed too instead of looping through backoff forever.</p>
-          <figure class="code"><figcaption>the sweeper: expired leases become ready work again</figcaption><pre tabindex="0"><code><span class="tok-c">-- every few seconds, from one worker or a cron job</span>
+          <figure class="code"><figcaption>the sweeper: expired leases become ready work again</figcaption><pre tabindex="0" role="region" aria-label="Code: the sweeper: expired leases become ready work again"><code><span class="tok-c">-- every few seconds, from one worker or a cron job</span>
 <span class="tok-k">update</span> jobs
 <span class="tok-k">set</span> locked_until = <span class="tok-k">null</span>,
-    locked_by = <span class="tok-k">null</span>
-<span class="tok-k">where</span> locked_until &lt; <span class="tok-k">now</span>()
+    locked_by    = <span class="tok-k">null</span>
+<span class="tok-k">where</span> locked_until &lt; now()
   <span class="tok-k">and</span> attempts &lt; <span class="tok-n">5</span>;
 
-<span class="tok-c">-- exhausted rows move aside (dead_letter_jobs mirrors jobs,</span>
-<span class="tok-c">-- minus the identity column, which generates its own)</span>
-with exhausted <span class="tok-k">as</span> (
-  delete <span class="tok-k">from</span> jobs
-  <span class="tok-k">where</span> attempts &gt;= <span class="tok-n">5</span>
-    <span class="tok-k">and</span> (locked_until <span class="tok-k">is</span> <span class="tok-k">null</span> <span class="tok-k">or</span> locked_until &lt; <span class="tok-k">now</span>())
-  <span class="tok-k">returning</span> *
+<span class="tok-c">-- exhausted rows move aside</span>
+<span class="tok-c">-- (dead_letter_jobs mirrors jobs, minus the identity</span>
+<span class="tok-c">-- column, which generates its own)</span>
+<span class="tok-k">with</span> exhausted <span class="tok-k">as</span> (
+    <span class="tok-k">delete</span> <span class="tok-k">from</span> jobs
+    <span class="tok-k">where</span> attempts &gt;= <span class="tok-n">5</span>
+      <span class="tok-k">and</span> (locked_until <span class="tok-k">is</span> <span class="tok-k">null</span>
+           <span class="tok-k">or</span> locked_until &lt; now())
+    <span class="tok-k">returning</span> *
 )
-<span class="tok-k">insert</span> <span class="tok-k">into</span> dead_letter_jobs
-  (kind, payload, run_at, attempts, locked_until, locked_by, created_at)
-<span class="tok-k">select</span> kind, payload, run_at, attempts, locked_until, locked_by, created_at
+<span class="tok-k">insert</span> <span class="tok-k">into</span> dead_letter_jobs (
+    kind, payload, run_at, attempts,
+    locked_until, locked_by, created_at
+)
+<span class="tok-k">select</span>
+    kind, payload, run_at, attempts,
+    locked_until, locked_by, created_at
 <span class="tok-k">from</span> exhausted;</code></pre></figure>
           <p>Run it every few seconds and the worst case is a dead worker's job waiting out the rest of its lease, up to 30 seconds here, plus one sweep interval before it is claimable again, and then a poll or a notification before someone actually picks it up. That is a fair price for keeping the claim query and the index in agreement.</p>
           <p>When the job succeeds, delete the row, with the same ownership guard: <code>delete from jobs where id = $1 and locked_by = $2 and attempts = $3</code>. When it fails, push <code>run_at</code> forward with backoff and clear the lock:</p>
-          <figure class="code"><figcaption>failing a job, with backoff</figcaption><pre tabindex="0"><code><span class="tok-k">update</span> jobs
-<span class="tok-k">set</span> run_at = <span class="tok-k">now</span>() + (<span class="tok-k">interval</span> <span class="tok-s">&#x27;5 seconds&#x27;</span> * <span class="tok-k">power</span>(<span class="tok-n">2</span>, attempts)),
+          <figure class="code"><figcaption>failing a job, with backoff</figcaption><pre tabindex="0" role="region" aria-label="Code: failing a job, with backoff"><code><span class="tok-k">update</span> jobs
+<span class="tok-k">set</span> run_at       = now()
+                   + (<span class="tok-k">interval</span> <span class="tok-s">&#x27;5 seconds&#x27;</span>
+                   * power(<span class="tok-n">2</span>, attempts)),
     locked_until = <span class="tok-k">null</span>,
-    locked_by = <span class="tok-k">null</span>
-<span class="tok-k">where</span> id = <span class="tok-n">$1</span> <span class="tok-k">and</span> locked_by = <span class="tok-n">$2</span> <span class="tok-k">and</span> attempts = <span class="tok-n">$3</span>;</code></pre></figure>
+    locked_by    = <span class="tok-k">null</span>
+<span class="tok-k">where</span> id = <span class="tok-n">$1</span>
+  <span class="tok-k">and</span> locked_by = <span class="tok-n">$2</span>
+  <span class="tok-k">and</span> attempts = <span class="tok-n">$3</span>;</code></pre></figure>
           <p>The <code>locked_by</code> and <code>attempts</code> checks stop a worker whose lease expired from deleting or overwriting the state of the worker that took over. <code>attempts</code> matters because worker names get reused: a restarted worker with the same name reclaiming its own job would pass a name-only check, but every claim increments <code>attempts</code>, so the value returned at claim time works as a fencing token. Small thing. Easy to forget. Expensive to debug.</p>
 
           <h2>Waking workers up</h2>
           <p>Polling works. Poll every second and your worst case latency is about a second, which is fine for sending email and not fine for anything a user is staring at.</p>
           <p><code>LISTEN</code> and <code>NOTIFY</code> are the usual answer. A trigger, or the inserting transaction itself, sends a notification. Workers block on it instead of polling.</p>
-          <figure class="code"><figcaption>notify on insert, listen in the worker</figcaption><pre tabindex="0"><code><span class="tok-c">-- producer, in the same transaction as the insert</span>
-<span class="tok-k">insert</span> <span class="tok-k">into</span> jobs (kind, payload) <span class="tok-k">values</span> (<span class="tok-s">&#x27;send_email&#x27;</span>, <span class="tok-n">$1</span>);
+          <figure class="code"><figcaption>notify on insert, listen in the worker</figcaption><pre tabindex="0" role="region" aria-label="Code: notify on insert, listen in the worker"><code><span class="tok-c">-- producer, in the same transaction as the insert</span>
+<span class="tok-k">insert</span> <span class="tok-k">into</span> jobs (kind, payload)
+<span class="tok-k">values</span> (<span class="tok-s">&#x27;send_email&#x27;</span>, <span class="tok-n">$1</span>);
+
 <span class="tok-k">select</span> pg_notify(<span class="tok-s">&#x27;jobs&#x27;</span>, <span class="tok-s">&#x27;send_email&#x27;</span>);
 
 <span class="tok-c">-- worker, once per connection</span>
@@ -182,15 +198,17 @@ with exhausted <span class="tok-k">as</span> (
           <h2>Advisory locks, for the jobs that must not overlap</h2>
           <p>Some work is not "run this once" but "never run two of these at the same time". A nightly reconciliation. A migration. A leader election among three replicas where only one should be scheduling.</p>
           <p>Advisory locks fit that shape:</p>
-          <figure class="code"><figcaption>one runner at a time, by agreement</figcaption><pre tabindex="0"><code><span class="tok-c">-- returns true if this session got the lock</span>
-<span class="tok-k">select</span> pg_try_advisory_lock(<span class="tok-k">hashtext</span>(<span class="tok-s">&#x27;nightly-reconciliation&#x27;</span>));</code></pre></figure>
+          <figure class="code"><figcaption>one runner at a time, by agreement</figcaption><pre tabindex="0" role="region" aria-label="Code: one runner at a time, by agreement"><code><span class="tok-c">-- returns true if this session got the lock</span>
+<span class="tok-k">select</span> pg_try_advisory_lock(
+    hashtext(<span class="tok-s">&#x27;nightly-reconciliation&#x27;</span>)
+);</code></pre></figure>
           <p>Session level advisory locks are held until you release them or the session ends. That second part is the feature. If the process dies, the connection closes and the lock frees itself. There is also a transaction level variant, <code>pg_try_advisory_xact_lock</code>, which releases at commit or rollback and is harder to leak.</p>
           <p>Two warnings from experience. Advisory locks are cooperative. They only stop code that asks for the same lock, so they are a convention, not a fence. And if you go through a transaction pooling proxy like PgBouncer in transaction mode, session level locks are a trap, because your session is not really yours between transactions. Use the transaction level variant there, or bypass the pooler for that connection.</p>
 
           <h2>Where it starts to hurt</h2>
           <p>None of the above is exotic. It will carry a surprising amount of load. The problems arrive in a fairly predictable order.</p>
           <p><strong>Dead tuples and vacuum.</strong> A queue table is the worst workload you can give MVCC. Every claim is an update. Every completion is a delete. The table churns constantly, and vacuum has to keep up with removing the dead row versions. When it falls behind, the table bloats, the ready index fills with entries pointing at dead rows, and the claim query that used to take a millisecond starts scanning past corpses to find live work. Autovacuum tuning helps. A partial index helps more. Partitioning by time and dropping old partitions helps most, because dropping a partition is instant and vacuum never has to visit it, though that is a schema change of its own: the partition key has to join the primary key, so the identity id above does not survive it unchanged. But notice what is happening: you are now tuning a database to behave like a log. That is a sign, not a solution.</p>
-          <figure class="diagram" tabindex="0">
+          <figure class="diagram" tabindex="0" aria-label="Scrollable diagram: the queue churn loop">
 <svg viewBox="0 0 680 168" role="img" aria-labelledby="d2t d2d">
 <title id="d2t">The queue churn loop</title>
 <desc id="d2d">Insert, claim as an update, complete as a delete, dead tuples, then vacuum. When vacuum falls behind, the table bloats and claims slow down.</desc>
@@ -236,7 +254,78 @@ with exhausted <span class="tok-k">as</span> (
       </main>
       <footer>
         <span>© Hitesh Rana</span>
-        <a class="footer-link" href="../../feed.xml">rss</a>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
       </footer>
     </div>
   </body>
