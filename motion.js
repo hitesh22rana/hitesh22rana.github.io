@@ -72,9 +72,9 @@
     gsap.set(splitWords(heading), { yPercent: 115, rotation: 5 });
     targets.push(heading);
   });
-  document.querySelectorAll('.projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .blog-list > li, .post > h2, .post > figure, footer')
+  document.querySelectorAll('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer')
     .forEach((el) => { el.dataset.reveal = 'rise'; targets.push(el); });
-  gsap.set('.projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .blog-list > li, .post > h2, .post > figure, footer', { y: 28, opacity: 0 });
+  gsap.set('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer', { y: 28, opacity: 0 });
   document.querySelectorAll('footer .social-links li')
     .forEach((el) => { el.dataset.reveal = 'pop'; targets.push(el); });
   if (document.querySelector('footer .social-links li')) gsap.set('footer .social-links li', { y: 14, scale: 0.6, opacity: 0 });
