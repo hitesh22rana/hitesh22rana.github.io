@@ -211,7 +211,7 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-arrow { fill: var(--muted); stroke: none; }
 .footer-link { text-decoration: none; }
 @media print {
-  .post > h2, .post > figure, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .wi, footer { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  .post > h2, .post > figure, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, .experiment-note, .wi, footer, footer .social-links li { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 }
 @media (max-width: 520px) {
   nav { gap: .625rem; }
