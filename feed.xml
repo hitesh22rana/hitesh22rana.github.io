@@ -11,7 +11,7 @@
       <link>https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 +0530</pubDate>
-      <description>A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.</description>
+      <description>A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.</description>
     </item>
     <item>
       <title>Project stacks and production impact</title>

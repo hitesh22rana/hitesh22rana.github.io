@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.">
+    <meta name="description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
     <meta name="author" content="Hitesh Rana">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r91rLCYZqKQOp1OfI2aqvCkzxzt5wp9ORlsKoRRZwWM='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rGGNKLrnoeX6bC0RSS60wzdBa59WPR806693MQ1n2uo='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <link rel="canonical" href="https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Postgres is a queue, until it isn't | Hitesh Rana">
-    <meta property="og:description" content="A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.">
+    <meta property="og:description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
     <meta property="og:url" content="https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/">
     <meta property="og:site_name" content="Hitesh Rana">
     <meta property="og:locale" content="en_US">
@@ -21,7 +21,7 @@
     <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Postgres is a queue, until it isn't | Hitesh Rana">
-    <meta name="twitter:description" content="A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.">
+    <meta name="twitter:description" content="A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.">
     <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
     <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
     <meta name="color-scheme" content="light dark">
@@ -40,7 +40,7 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "Postgres is a queue, until it isn't",
-  "description": "A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.",
+  "description": "A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.",
   "datePublished": "2026-12-23",
   "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
   "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/"
@@ -69,7 +69,7 @@
         <article class="post">
           <p class="post-meta"><time datetime="2026-12-23">23 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
           <h1>Postgres is a queue, until it isn't</h1>
-          <p class="lede">A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.</p>
+          <p class="lede">A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.</p>
 
           <p>Most job queues start life as a table and a cron job that polls it. Then someone says the word Kafka in a design review, and six months later the team is running a cluster to move a few hundred jobs a minute.</p>
           <p>I like Postgres. It is my favourite piece of software, mostly because it does the boring parts reliably and tells you the truth when something is wrong. So when I need a queue, my first question is usually whether the database I already run can be the queue. Often it can. The interesting part is working out where that stops being true, because it does stop, and it tends to stop at the worst possible time.</p>

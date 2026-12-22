@@ -138,10 +138,17 @@
   if (claimFigure) {
     const q = (sel) => claimFigure.querySelector(sel);
     const lines = ['a', 'b', 'c'].map((k) => q(`.claim-line-${k}`));
-    const armLines = () => lines.forEach((line) => {
-      const len = line.getTotalLength();
-      gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
-    });
+    // Only A and B draw in. C is dashed in the finished diagram, and arming
+    // it the same way would overwrite that dash pattern with a solid one
+    // until the end of the sequence, so C stays dashed and simply fades in
+    // at its turn, hidden until then.
+    const armLines = () => {
+      lines.slice(0, 2).forEach((line) => {
+        const len = line.getTotalLength();
+        gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
+      });
+      gsap.set(lines[2], { autoAlpha: 0 });
+    };
     const finishClaim = () => {
       lines.forEach((line) => gsap.set(line, { clearProps: 'strokeDasharray,strokeDashoffset,opacity,visibility' }));
       gsap.set(claimFigure.querySelectorAll('.claim-worker, .claim-label, .claim-status, .claim-arrow'),
@@ -157,7 +164,7 @@
         onComplete: () => { claimDone = true; finishClaim(); },
       });
       claim
-        .set(claimFigure.querySelectorAll('.claim-label, .claim-status, .claim-arrow'), { autoAlpha: 0 })
+        .set([lines[2], ...claimFigure.querySelectorAll('.claim-label, .claim-status, .claim-arrow')], { autoAlpha: 0 })
         .set(claimFigure.querySelectorAll('.claim-worker'), { autoAlpha: 0.35 })
         .to(q('.claim-worker-a'), { autoAlpha: 1, duration: 0.3 })
         .to(lines[0], { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, '<')
@@ -168,14 +175,9 @@
         .to([q('.claim-arrow-b'), q('.claim-label-b'), q('.claim-status-b')],
           { autoAlpha: 1, duration: 0.35, stagger: 0.12 }, '-=0.25')
         .to(q('.claim-worker-c'), { autoAlpha: 1, duration: 0.3 }, '+=0.35')
-        .to(lines[2], { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, '<')
+        .to(lines[2], { autoAlpha: 1, duration: 0.7, ease: 'power2.inOut' }, '<')
         .to([q('.claim-arrow-c'), q('.claim-label-c'), q('.claim-status-c')],
           { autoAlpha: 1, duration: 0.35, stagger: 0.12 }, '-=0.25')
-        // Line C is dashed in the static diagram; dip while restoring the
-        // dash pattern so the change does not pop.
-        .to(lines[2], { autoAlpha: 0.25, duration: 0.15 })
-        .set(lines[2], { clearProps: 'strokeDasharray,strokeDashoffset' })
-        .to(lines[2], { autoAlpha: 1, duration: 0.25 })
         .to({}, { duration: 0.6 });
       return claim;
     };
