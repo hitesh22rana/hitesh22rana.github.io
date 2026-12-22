@@ -61,22 +61,23 @@ section { scroll-margin-top: 2rem; margin-bottom: 4rem; }
 h1, h2, h3 { color: var(--strong); }
 h1 { font: 560 clamp(2rem, 5vw, 2.65rem)/1.2 var(--font); letter-spacing: -.055em; margin: 0 0 1.75rem; }
 p { margin: 0 0 1rem; }
-.intro p { max-width: 42rem; font-size: 1.0625rem; }
+.intro p { max-width: 42rem; font-size: 1.125rem; }
 .social-links { display: flex; flex-wrap: wrap; gap: 0rem; list-style: none; margin: 1rem 0 0 -10px; padding: 0; font-size: .5rem; }
 .social-links a { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; transition: color 180ms ease; }
 .social-links svg { width: 22px; height: 22px; }
 a span[aria-hidden] { font-size: .85em; color: var(--muted); }
 .section-heading { padding-bottom: .875rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
-h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
 .projects, .experience { list-style: none; padding: 0; margin: 0; }
 .projects li { margin-bottom: 2rem; }
 h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .projects h3 { font-family: var(--font); font-weight: 550; letter-spacing: -.035em; }
 .projects h3 a { text-decoration: none; }
-.projects p { margin-bottom: .375rem; }
+.projects p { margin-bottom: .375rem; font-size: .875rem; line-height: 1.7; }
 .projects .stack { color: var(--muted); font-size: .8125rem; }
-.section-note { margin: .375rem 0 0; color: var(--muted); font-size: .9375rem; }
+.section-note { margin: .375rem 0 0; color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
 .open-source { margin-bottom: 1.5rem; }
+.company, .open-source h3 { font-size: 1.125rem; }
 .more-link { display: block; width: fit-content; margin-left: auto; font-size: .875rem; }
 .company { margin-bottom: 1.5rem; }
 .company a { text-decoration: none; }
@@ -86,7 +87,7 @@ h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .experience > li::after { content: ""; position: absolute; left: -.2rem; top: .6rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--muted); }
 .experience > li:last-child { padding-bottom: 0; }
 .experience h4 { margin: 0 0 .25rem; color: var(--strong); font-size: 1rem; font-weight: 550; line-height: 1.6; }
-.contributions { margin: .875rem 0 0; padding-left: 1.1rem; font-size: .9375rem; line-height: 1.7; list-style: disc; }
+.contributions { margin: .875rem 0 0; padding-left: 1.1rem; font-size: .875rem; line-height: 1.7; list-style: disc; }
 .contributions li { padding-left: .15rem; margin-bottom: .5rem; }
 .contributions li:last-child { margin-bottom: 0; }
 .contributions li::marker { color: var(--muted); }
@@ -166,8 +167,8 @@ p { text-wrap: pretty; }
 nav a.nav-current { color: var(--strong); }
 .blog-list { list-style: none; padding: 0; margin: 0; }
 .blog-list li { margin-bottom: 2rem; }
-.blog-list p { margin-bottom: .375rem; }
-.blog-list .post-meta { margin-bottom: 0; }
+.blog-list p { margin-bottom: .375rem; font-size: .875rem; line-height: 1.7; }
+.blog-list .post-meta { margin-bottom: 0; font-size: .8125rem; }
 .blog-title { font-family: var(--font); font-weight: 550; letter-spacing: -.035em; margin: 0 0 .375rem; }
 .blog-title a { text-decoration: none; }
 .post-meta { color: var(--muted); font-size: .8125rem; margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
