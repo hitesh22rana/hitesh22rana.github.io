@@ -73,7 +73,7 @@ h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
 h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .projects h3 { font-family: var(--font); font-weight: 550; letter-spacing: -.035em; }
 .projects h3 a { text-decoration: none; }
-.projects p { margin-bottom: .375rem; font-size: .875rem; line-height: 1.7; }
+.projects p { margin-bottom: .375rem; font-size: .9375rem; line-height: 1.7; }
 .projects .stack { color: var(--muted); font-size: .8125rem; }
 .section-note { margin: .375rem 0 0; color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
 .open-source { margin-bottom: 1.5rem; }
@@ -87,7 +87,7 @@ h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .experience > li::after { content: ""; position: absolute; left: -.2rem; top: .6rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--muted); }
 .experience > li:last-child { padding-bottom: 0; }
 .experience h4 { margin: 0 0 .25rem; color: var(--strong); font-size: 1rem; font-weight: 550; line-height: 1.6; }
-.contributions { margin: .875rem 0 0; padding-left: 1.1rem; font-size: .875rem; line-height: 1.7; list-style: disc; }
+.contributions { margin: .875rem 0 0; padding-left: 1.1rem; font-size: .9375rem; line-height: 1.7; list-style: disc; }
 .contributions li { padding-left: .15rem; margin-bottom: .5rem; }
 .contributions li:last-child { margin-bottom: 0; }
 .contributions li::marker { color: var(--muted); }
@@ -167,7 +167,7 @@ p { text-wrap: pretty; }
 nav a.nav-current { color: var(--strong); }
 .blog-list { list-style: none; padding: 0; margin: 0; }
 .blog-list li { margin-bottom: 2rem; }
-.blog-list p { margin-bottom: .375rem; font-size: .875rem; line-height: 1.7; }
+.blog-list p { margin-bottom: .375rem; font-size: .9375rem; line-height: 1.7; }
 .blog-list .post-meta { margin-bottom: 0; font-size: .8125rem; }
 .blog-title { font-family: var(--font); font-weight: 550; letter-spacing: -.035em; margin: 0 0 .375rem; }
 .blog-title a { text-decoration: none; }
