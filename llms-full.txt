@@ -69,6 +69,10 @@ Built with AI. Called experiments because “production-ready” is still a hypo
 - [surveillance-system](https://github.com/hitesh22rana/surveillance-system): A local-first camera dashboard built on Frigate, with live views, object detection, and manual review of saved snapshots.
   Stack: Python · Frigate · Docker · nginx · PyTorch
 
+## Blogs
+
+- [Postgres is a queue, until it isn't](https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/) (2026-12-23): A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true. Covers the SKIP LOCKED claim pattern with leases, a sweeper for expired leases, LISTEN/NOTIFY limits, advisory locks, vacuum and bloat, ordering and fan-out limits, and when Kafka earns its operational cost.
+
 ## Contact
 
 - [GitHub](https://github.com/hitesh22rana)

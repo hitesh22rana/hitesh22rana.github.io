@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Notes on backend systems, databases, and the tools I build. Written from things I have actually built, broken, or reviewed.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Blogs | Hitesh Rana">
+    <meta property="og:description" content="Notes on backend systems, databases, and the tools I build. Written from things I have actually built, broken, or reviewed.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blogs | Hitesh Rana">
+    <meta name="twitter:description" content="Notes on backend systems, databases, and the tools I build. Written from things I have actually built, broken, or reviewed.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana: portfolio and blog updates" href="../feed.xml">
+    <link rel="describedby" href="../llms.txt" type="text/plain">
+    <link rel="alternate" href="../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="../theme.js"></script>
+    <script src="../gsap.min.js" defer></script>
+    <script src="../motion.js" defer></script>
+    <link rel="stylesheet" href="../style.css">
+    <title>Blogs | Hitesh Rana</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../#about">about</a>
+          <a href="../#projects">projects</a>
+          <a href="../#work">work</a>
+          <a href="../#experiments">experiments</a>
+          <a href="./" aria-current="true">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="intro blog-intro" aria-labelledby="blogs-heading">
+          <h1 id="blogs-heading">Blogs<span class="accent">.</span></h1>
+          <p>Notes on backend systems, databases, and the tools I build. Everything here comes from something I built, broke, or reviewed. No tutorials for their own sake.</p>
+        </section>
+        <section aria-label="All posts">
+          <ul class="blog-list">
+            <li>
+              <p class="post-meta"><time datetime="2026-12-23">23 Dec 2026</time> · 7 min read</p>
+              <h2 class="blog-title"><a href="postgres-is-a-queue-until-it-isnt/">Postgres is a queue, until it isn't</a></h2>
+              <p>A table, SKIP LOCKED and a lease will take you further than most teams expect. The interesting part is knowing where that stops being true.</p>
+            </li>
+          </ul>
+        </section>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <a class="footer-link" href="../feed.xml">rss</a>
+      </footer>
+    </div>
+  </body>
+</html>
