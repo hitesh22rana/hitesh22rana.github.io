@@ -60,7 +60,7 @@ Feb - Apr 2024 | Tokyo, Japan
 - Migrated legacy Spinnaker pipelines to GitOps (Argo CD, Flux, Tekton), reducing deployment time by 40%.
 - Built gRPC-based synchronization to fix stale task statuses across services, reducing process disruptions by 75%.
 
-## Achievements
+### Achievements
 
 - MVP Award, Mercari India (Aug 2026): a company-wide award with one winner, chosen by the executive team.
 - 5x hackathon winner, and core organizer of Mercari India's first internal hackathon (40 problems, 27 solutions built).

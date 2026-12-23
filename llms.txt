@@ -7,7 +7,7 @@ This is a personal portfolio with a blogs section. Project metrics, work history
 ## Portfolio
 
 - [Full portfolio in Markdown](./llms-full.txt): Biography, five backend projects with technology stacks and production impact, open-source contributions, Mercari roles, achievements, three AI-assisted experiments with technology stacks, and blog posts.
-- [Website](https://hitesh22rana.github.io/): Original portfolio with about, projects, work, achievements, experiments, and writings sections.
+- [Website](https://hitesh22rana.github.io/): Original portfolio with about, projects, work, experiments, and writings sections.
 - [Writings](https://hitesh22rana.github.io/#writings): Notes on backend systems, databases, and developer tools, written from things built, broken, or reviewed. Posts live under /blogs/<slug>/.
 - [Resume](./resume.pdf): Downloadable professional resume.
 

@@ -77,6 +77,7 @@ h3 { font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 .375rem; }
 .projects .stack { color: var(--muted); font-size: .8125rem; }
 .section-note { margin: .375rem 0 0; color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
 .open-source { margin-bottom: 1.5rem; }
+.experience + .open-source { margin-top: 2rem; }
 .company, .open-source h3 { font-size: 1.125rem; }
 .more-link { display: block; width: fit-content; margin-left: auto; font-size: .875rem; }
 .company { margin-bottom: 1.5rem; }
