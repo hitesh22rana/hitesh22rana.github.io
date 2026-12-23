@@ -174,7 +174,7 @@
           <div class="section-heading"><h2 id="projects-heading">Things I've built</h2></div>
           <ul class="projects">
             <li><h3><a href="https://github.com/hitesh22rana/chronoverse">chronoverse <span aria-hidden="true">↗</span></a></h3><p>A distributed job scheduler and orchestrator for your own infrastructure. Supports 10,000+ concurrent executions with 99.9% reliability, using durable job leases, idempotency keys, and a transactional outbox for failure recovery.</p><p class="stack">Go · gRPC · Kafka · PostgreSQL · Redis · Kubernetes · Docker · ClickHouse · Meilisearch · Next.js</p></li>
-            <li><h3><a href="https://github.com/hitesh22rana/jsonlogic2sql">jsonlogic2sql <span aria-hidden="true">↗</span></a></h3><p>A JsonLogic-to-SQL transpiler supporting BigQuery, Spanner, PostgreSQL, DuckDB, and ClickHouse. Used in production at Mercari for historical rule simulation, cutting pre-release validation effort by 80%.</p><p class="stack">Go · JsonLogic · SQL</p></li>
+            <li><h3><a href="https://github.com/h22rana/jsonlogic2sql">jsonlogic2sql <span aria-hidden="true">↗</span></a></h3><p>A JsonLogic-to-SQL transpiler supporting BigQuery, Spanner, PostgreSQL, DuckDB, and ClickHouse. Used in production at Mercari for historical rule simulation, cutting pre-release validation effort by 80%.</p><p class="stack">Go · JsonLogic · SQL</p></li>
             <li><h3><a href="https://github.com/hitesh22rana/mq">mq <span aria-hidden="true">↗</span></a></h3><p>A pull-based gRPC message broker with batched reads, write-ahead logging, and consumer-controlled backpressure.</p><p class="stack">Go · gRPC · Protocol Buffers</p></li>
             <li><h3><a href="https://github.com/hitesh22rana/sourcecollector">sourcecollector <span aria-hidden="true">↗</span></a></h3><p>A small CLI that bundles source files into one text file to share codebase context with AI tools.</p><p class="stack">Go · Cobra</p></li>
             <li><h3><a href="https://github.com/hitesh22rana/SoundScripter">soundscripter <span aria-hidden="true">↗</span></a></h3><p>Automates audio and video transcription through a distributed workflow.</p><p class="stack">Python · FastAPI · Celery · RabbitMQ · Whisper</p></li>
@@ -199,9 +199,11 @@
               <p class="date">Dec 2025 - present</p>
               <p class="location">Bengaluru, India</p>
               <ul class="contributions">
-                <li>Worked on the production fraud and risk rule engine at peak traffic of <strong>10,000 payments and 1.5 million rule evaluations per minute</strong>. Implemented dynamic JsonLogic evaluation, on-demand feature fetching, dry runs, and explainable decisions.</li>
+                <li>Developed the production fraud and risk rule engine, handling peak traffic of <strong>10,000 payments and 1.5 million rule evaluations per minute</strong>. Implemented dynamic JsonLogic evaluation, on-demand feature fetching, dry runs, and explainable decisions.</li>
                 <li>Expanded the engine to multi-tenant item-risk detection, supporting <strong>1,000 listings and up to 2 million category-filtered rule evaluations per minute</strong>.</li>
-                <li>Built <a href="https://github.com/hitesh22rana/jsonlogic2sql">jsonlogic2sql</a>, now used in production for historical rule simulation in BigQuery, <strong>reducing pre-release validation effort by 80%</strong>.</li>
+                <li>Built <a href="https://github.com/h22rana/jsonlogic2sql">jsonlogic2sql</a>, an open-source library now used in production for historical rule simulation in BigQuery, <strong>reducing pre-release validation effort by 80%</strong>.</li>
+                <li>Fixed a cache-reload loop in a shared rule service, <strong>cutting average production database CPU by over 40%</strong>.</li>
+                <li>Raised production log-to-trace correlation <strong>from 19.5% to 99.97%</strong>, linking nearly every log to its request.</li>
                 <li>Built scheduled Dataflow ETL and BigQuery jobs for risk data pipelines, supporting online decisions and offline analytics alongside Flink and Cloud Spanner.</li>
                 <li>Delivered real-time Rule Analytics across <strong>200+ active rules</strong>. Established POS terminal data as a warehouse source of truth, eliminating duplicate data handling across <strong>5+ services</strong>.</li>
               </ul>
@@ -222,11 +224,19 @@
               <p class="date">Feb - Apr 2024</p>
               <p class="location">Tokyo, Japan</p>
               <ul class="contributions">
-                <li>Migrated legacy Spinnaker pipelines to GitOps with Argo CD, Flux, and Tekton, <strong>reducing deployment time by 40%</strong> and accelerating feature delivery across teams.</li>
-                <li>Built gRPC-based synchronization to update stale task statuses across distributed services, improving data consistency and <strong>reducing process disruptions by 75%</strong>.</li>
+                <li>Migrated legacy Spinnaker pipelines to GitOps (Argo CD, Flux, Tekton), <strong>reducing deployment time by 40%</strong>.</li>
+                <li>Built gRPC-based synchronization to fix stale task statuses across services, <strong>reducing process disruptions by 75%</strong>.</li>
               </ul>
             </li>
           </ol>
+        </section>
+
+        <section id="achievements" aria-labelledby="achievements-heading">
+          <div class="section-heading"><h2 id="achievements-heading">Achievements</h2></div>
+          <ul class="contributions">
+            <li><strong>MVP Award</strong>, Mercari India (Aug 2026): a company-wide award with one winner, chosen by the executive team.</li>
+            <li><strong>5x hackathon winner</strong>, and core organizer of Mercari India's first internal hackathon (40 problems, 27 solutions built).</li>
+          </ul>
         </section>
 
         <section id="experiments" aria-labelledby="experiments-heading">

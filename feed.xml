@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Work history and achievements</title>
+      <link>https://hitesh22rana.github.io/#work</link>
+      <guid isPermaLink="false">https://hitesh22rana.github.io/#work-achievements-2026-12-23</guid>
+      <pubDate>Wed, 23 Dec 2026 12:00:00 +0530</pubDate>
+      <description>Added recent reliability work at Mercari and a new achievements section. jsonlogic2sql now links to its original repository.</description>
+    </item>
+    <item>
       <title>Postgres is a queue, until it isn't</title>
       <link>https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</guid>
