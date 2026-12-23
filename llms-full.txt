@@ -41,7 +41,7 @@ Dec 2025 - present | Bengaluru, India
 - Built jsonlogic2sql, an open-source library now used in production for historical rule simulation in BigQuery, reducing pre-release validation effort by 80%.
 - Fixed a cache-reload loop in a shared rule service, cutting average production database CPU by over 40%.
 - Raised production log-to-trace correlation from 19.5% to 99.97%, linking nearly every log to its request.
-- Built scheduled Dataflow ETL and BigQuery jobs for risk data pipelines, supporting online decisions and offline analytics alongside Flink and Cloud Spanner.
+- Built production Dataflow and BigQuery pipelines for risk scoring and rule analytics, cutting the runtime of a stalled 1.1 TB daily ETL from 24 hours to about 45 minutes.
 - Delivered real-time Rule Analytics across 200+ active rules. Established POS terminal data as a warehouse source of truth, eliminating duplicate data handling across 5+ services.
 
 #### Software Engineer I

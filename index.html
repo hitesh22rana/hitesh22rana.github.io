@@ -204,7 +204,7 @@
                 <li>Built <a href="https://github.com/h22rana/jsonlogic2sql">jsonlogic2sql</a>, an open-source library now used in production for historical rule simulation in BigQuery, <strong>reducing pre-release validation effort by 80%</strong>.</li>
                 <li>Fixed a cache-reload loop in a shared rule service, <strong>cutting average production database CPU by over 40%</strong>.</li>
                 <li>Raised production log-to-trace correlation <strong>from 19.5% to 99.97%</strong>, linking nearly every log to its request.</li>
-                <li>Built scheduled Dataflow ETL and BigQuery jobs for risk data pipelines, supporting online decisions and offline analytics alongside Flink and Cloud Spanner.</li>
+                <li>Built production Dataflow and BigQuery pipelines for risk scoring and rule analytics, cutting the runtime of a stalled 1.1 TB daily ETL <strong>from 24 hours to about 45 minutes</strong>.</li>
                 <li>Delivered real-time Rule Analytics across <strong>200+ active rules</strong>. Established POS terminal data as a warehouse source of truth, eliminating duplicate data handling across <strong>5+ services</strong>.</li>
               </ul>
             </li>
