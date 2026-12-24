@@ -45,7 +45,7 @@ Dec 2025 - present | Bengaluru, India
 - Built jsonlogic2sql, an open-source library now used in production for historical rule simulation in BigQuery, reducing pre-release validation effort by 80%.
 - Fixed a cache-reload loop in a shared rule service, cutting average production database CPU by over 40%.
 - Raised production log-to-trace correlation from 19.5% to 99.97%, linking nearly every log to its request.
-- Built production Dataflow and BigQuery pipelines for risk scoring and rule analytics, cutting the runtime of a stalled 1.1 TB daily ETL from 24 hours to about 45 minutes.
+- Implemented production Dataflow and BigQuery pipelines for risk scoring and rule analytics, cutting the runtime of a stalled 1.1 TB daily ETL from 24 hours to about 45 minutes.
 - Delivered real-time Rule Analytics across 200+ active rules. Established POS terminal data as a warehouse source of truth, eliminating duplicate data handling across 5+ services.
 
 #### Software Engineer I
@@ -62,12 +62,12 @@ Oct 2024 - Nov 2025 | Tokyo, Japan
 Feb - Apr 2024 | Tokyo, Japan
 
 - Migrated legacy Spinnaker pipelines to GitOps (Argo CD, Flux, Tekton), reducing deployment time by 40%.
-- Built gRPC-based synchronization to fix stale task statuses across services, reducing process disruptions by 75%.
+- Built gRPC-based synchronization for low-latency data exchange between distributed services, fixing stale task statuses, improving data consistency and reducing process disruptions by 75%.
 
 ### Achievements
 
 - MVP Award, Mercari India (Aug 2026): a company-wide award with one winner, chosen by the executive team.
-- 5x hackathon winner, and core organizer of Mercari India's first internal hackathon (40 problems, 27 solutions built).
+- 5x hackathon winner, and core organizer of Mercari India's first internal hackathon (40 problems, 27 solutions).
 
 ## AI experiments
 
