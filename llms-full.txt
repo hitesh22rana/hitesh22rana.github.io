@@ -82,6 +82,7 @@ Built with AI. Called experiments because “production-ready” is still a hypo
 
 ## Writings
 
+- [Replication slots will eat your disk](https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/) (2026-12-25): A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it. Covers physical and logical slots, restart_lsn, orphaned consumers, vacuum holdback, pg_replication_slots, wal_status, max_slot_wal_keep_size, and failover slots.
 - [Postgres is a queue, until it isn't](https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/) (2026-12-23): A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part. Covers the SKIP LOCKED claim pattern with leases, a sweeper for expired leases, LISTEN/NOTIFY limits, advisory locks, vacuum and bloat, ordering and fan-out limits, and when Kafka earns its operational cost.
 
 ## Contact

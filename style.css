@@ -214,9 +214,9 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-dashed { stroke-dasharray: 5 5; }
 .svg-arrow { fill: var(--muted); stroke: none; }
 @media print {
-  .claim-worker, .claim-label, .claim-status, .claim-arrow { opacity: 1 !important; visibility: visible !important; }
-  .claim-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
-  .claim-line-c { stroke-dasharray: 5 5 !important; }
+  .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow { opacity: 1 !important; visibility: visible !important; }
+  .claim-line, .stall-line, .wal-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
+  .claim-line-c, .stall-line-c { stroke-dasharray: 5 5 !important; }
   header, .intro p, .intro .social-links li, .post-meta, .post .lede, .post > p, .post > h2, .post > figure, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, .section-note, .wi, footer, footer .social-links li { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 }
 @media (max-width: 520px) {

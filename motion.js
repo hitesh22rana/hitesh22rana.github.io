@@ -201,6 +201,60 @@
     claimIO.observe(claimFigure);
   }
 
+  // Replication-slot diagrams reuse the claim diagram vocabulary: steps,
+  // lines, labels and statuses appear in sequence, once, on screen. The
+  // markup ships finished, so no-JS, reduced-motion and print keep the
+  // complete diagram, and leaving the viewport restores it.
+  const animateDiagram = (figure, stepSel, lineSel, fadeSel) => {
+    if (!figure) return;
+    let done = false;
+    let tl = null;
+    const finish = () => {
+      done = true;
+      if (tl) tl.pause();
+      gsap.set(figure.querySelectorAll(`${stepSel}, ${lineSel}, ${fadeSel}`),
+        { autoAlpha: 1, clearProps: 'opacity,visibility,strokeDasharray,strokeDashoffset' });
+    };
+    const build = () => {
+      const lines = [...figure.querySelectorAll(lineSel)];
+      lines.forEach((line) => {
+        if (line.classList.contains('svg-dashed')) gsap.set(line, { autoAlpha: 0 });
+        else {
+          const len = line.getTotalLength();
+          gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
+        }
+      });
+      tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' }, onComplete: finish });
+      tl.set(figure.querySelectorAll(fadeSel), { autoAlpha: 0 })
+        .set(figure.querySelectorAll(stepSel), { autoAlpha: 0.35 });
+      figure.querySelectorAll(stepSel).forEach((step, i) => {
+        tl.to(step, { autoAlpha: 1, duration: 0.3 }, i ? '+=0.3' : undefined);
+        if (lines[i]) {
+          tl.to(lines[i], lines[i].classList.contains('svg-dashed')
+            ? { autoAlpha: 1, duration: 0.6 }
+            : { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '<');
+        }
+        const suffix = 'abc'[i];
+        const fades = suffix ? [...figure.querySelectorAll(fadeSel)].filter((el) =>
+          [...el.classList].some((c) => c.endsWith(`-${suffix}`))) : [];
+        if (fades.length) tl.to(fades, { autoAlpha: 1, duration: 0.35, stagger: 0.1 }, '-=0.2');
+      });
+      tl.to({}, { duration: 0.5 });
+    };
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (done) return;
+        if (e.intersectionRatio >= 0.35) { if (!tl) build(); tl.play(); }
+        else if (!e.isIntersecting && tl) finish();
+      });
+    }, { threshold: 0.35 });
+    io2.observe(figure);
+  };
+  animateDiagram(document.querySelector('figure[data-motion="stall"]'),
+    '.stall-step', '.stall-line', '.stall-label, .stall-status, .stall-arrow');
+  animateDiagram(document.querySelector('figure[data-motion="wal-status"]'),
+    '.wal-step', '.wal-line', '.wal-arrow');
+
   // Theme toggle bounce, timed with the circular reveal in theme.js.
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
     gsap.fromTo('#theme-toggle', { scale: 0.9 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' });
