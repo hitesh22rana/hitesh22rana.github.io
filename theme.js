@@ -10,7 +10,15 @@
   // Hide reveal targets before first paint (see style.css); motion.js
   // takes over from here, or clears this if it cannot animate. The timeout
   // below is the failsafe if motion.js never runs.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.reveal = 'pending';
+  // No reveal at all on reload, back/forward, or a hash landing: the
+  // reader is returning to a place, so content must paint in place at
+  // full opacity. Hiding it to replay the fade is the blank-then-shift
+  // on reload, whatever the animation does after. Fresh navigations
+  // without a hash keep the reveal.
+  const navType = performance.getEntriesByType?.('navigation')[0]?.type;
+  const returning = navType === 'reload' || navType === 'back_forward' || location.hash;
+  if (returning) root.dataset.reveal = 'skip';
+  else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.reveal = 'pending';
   // Armed now, not on DOMContentLoaded: deferred gsap/motion scripts block
   // that event, so a hung load would otherwise leave the page hidden.
   // Terminal state, not deletion: a motion.js arriving after this must not

@@ -22,24 +22,27 @@
     return;
   }
 
-  // One reveal for every page: the same gentle rise and fade, in document
-  // order, whether an element is on screen at load or arrives on scroll.
-  // Headings, text, lists, cards, icons and the footer all use it, so the
-  // page flows as one motion instead of several competing ones.
-  // Short and small on purpose: a long rise with a long ease tail reads as
-  // jitter and lag. No force3D either, matrix3d text rasterises unevenly
-  // mid-animation.
-  const REVEAL = { y: 10, opacity: 0, duration: 0.38, ease: 'power2.out', force3D: false, clearProps: 'all' };
+  // One reveal for every page: the same fade, in document order, whether
+  // an element is on screen at load or arrives on scroll. Headings, text,
+  // lists, cards, icons and the footer all use it, so the page flows as
+  // one motion instead of several competing ones.
+  // Fade only, no translate: a rise starts every element shifted down, so
+  // a reload reads as the content shifting and scrolling on its own, and
+  // transformed text rasterises unevenly mid-animation (the jitter).
+  // Short on purpose too, a long ease tail reads as lag.
+  const REVEAL = { opacity: 0, duration: 0.28, ease: 'power2.out', clearProps: 'all' };
   const revealTargets = [...document.querySelectorAll(
     'header, .intro > h1, .intro > p, .intro .social-links, .section-heading, ' +
     '.projects > li, .experience > li, .company, .open-source, .more-link, ' +
     '.blog-list > li, .post > *, footer')];
-  // If theme.js's 2s failsafe already expired, content is visible: hiding
-  // it now to replay the reveal would flash-hide-shift. Skip reveal
-  // hiding and observing; diagrams and spotlight below still run.
-  const revealExpired = document.documentElement.dataset.reveal === 'expired';
+  // If theme.js's 2s failsafe already expired, or this is a reload,
+  // back/forward or hash landing (theme.js marks it "skip"), content is
+  // visible in place: hiding it now to replay the reveal would
+  // flash-hide-shift. Skip reveal hiding and observing; diagrams and
+  // spotlight below still run.
+  const revealExpired = ['expired', 'skip'].includes(document.documentElement.dataset.reveal);
   if (!revealExpired) {
-    gsap.set(revealTargets, { y: REVEAL.y, opacity: 0 });
+    gsap.set(revealTargets, { opacity: 0 });
     // Inline styles hold the hidden state now; drop the pre-paint CSS
     // hiding theme.js set before first paint, no flash-hide-reveal.
     document.documentElement.dataset.reveal = 'ready';
@@ -68,8 +71,8 @@
   // visible, and opacity (not autoAlpha) keeps below-fold targets in tab
   // order: focusing anything inside one reveals it immediately.
   // On a reload with restored scroll (or an anchor landing), the reader is
-  // already mid-page: content in view must appear in place, not rise into
-  // position, or the page feels like it shifted and scrolled on its own.
+  // already mid-page: content in view must appear in place at full opacity,
+  // not fade in, or the page feels like it blanked and scrolled on its own.
   // Restoration can land after the first observer batch, so this is not
   // first-batch only: until the reader actually scrolls, anything already
   // in view at a restored position appears instantly. Their first wheel,
@@ -107,7 +110,7 @@
   });
   const play = (el, delay = 0, instant = false) => {
     // Instant before the revealed check: focus arriving mid-tween must
-    // still stop the rise, or the focus outline rides it.
+    // still stop the fade, or the outline fades with it.
     if (!instant && el.dataset.revealed) return;
     if (instant) {
       el.dataset.revealed = 'true';
@@ -117,8 +120,8 @@
     }
     // Marked revealed on start, not on queue, so focus arriving during the
     // stagger delay can overwrite the queued tween and reveal immediately.
-    gsap.fromTo(el, { y: REVEAL.y, opacity: 0 },
-      { ...REVEAL, y: 0, opacity: 1, delay, overwrite: 'auto',
+    gsap.fromTo(el, { opacity: 0 },
+      { ...REVEAL, opacity: 1, delay, overwrite: 'auto',
         onStart: () => { el.dataset.revealed = 'true'; } });
   };
   const io = new IntersectionObserver((entries) => {
@@ -129,12 +132,12 @@
     const instant = !readerScrolled && scrollY > 4;
     visible
       .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
-      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 4) * 0.03, instant); });
+      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 4) * 0.02, instant); });
   }, { threshold: 0 });
   if (!revealExpired) {
     revealTargets.forEach((el) => {
       io.observe(el);
-      // Instant on focus: an animated rise moves the focus outline too.
+      // Instant on focus: a fading target fades its focus outline too.
       el.addEventListener('focusin', () => { io.unobserve(el); play(el, 0, true); });
     });
   }
