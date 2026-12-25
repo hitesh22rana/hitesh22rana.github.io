@@ -112,7 +112,7 @@
 <figcaption>The stall, in one picture. The slot keeps its promise to a consumer that is gone.</figcaption>
 </figure>
           <h2>Finding the slot that is holding your disk</h2>
-          <p>Run this on the primary. One query tells you most of what you need. It selects <code>inactive_since</code>, which needs Postgres 17 or later; drop that column on older versions.</p>
+          <p>Run this on the primary. One query tells you most of what you need. It selects <code>inactive_since</code> and <code>invalidation_reason</code>, which need Postgres 17 or later; drop those columns on older versions.</p>
           <figure class="code"><figcaption>finding the slot holding your disk</figcaption><pre tabindex="0" role="region" aria-label="Code: finding the slot holding your disk"><code><span class="tok-k">select</span>
   slot_name,
   slot_type,
@@ -124,7 +124,7 @@
   inactive_since,
   invalidation_reason
 <span class="tok-k">from</span> pg_replication_slots
-<span class="tok-k">order</span> <span class="tok-k">by</span> (wal_status = <span class="tok-s">'lost'</span>) <span class="tok-k">desc</span>,
+<span class="tok-k">order</span> <span class="tok-k">by</span> (wal_status = <span class="tok-s">'lost'</span>) <span class="tok-k">desc</span> <span class="tok-k">nulls</span> <span class="tok-k">last</span>,
   pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) <span class="tok-k">desc</span> <span class="tok-k">nulls</span> <span class="tok-k">last</span>;</code></pre></figure>
           <figure class="diagram" tabindex="0" data-motion="wal-status" aria-label="Scrollable diagram: wal_status lifecycle from reserved to lost">
 <svg viewBox="0 0 680 168" role="img" aria-labelledby="d2t d2d">
