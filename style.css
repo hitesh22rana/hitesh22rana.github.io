@@ -36,7 +36,11 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 2rem; scroll-behavior: smooth; }
+/* Smooth scrolling only after the page settles (theme.js sets data-smooth-scroll):
+   with it on from the start, reload scroll restoration and anchor jumps
+   animate from the top, so the page visibly travels and lands shifted. */
+html { scroll-padding-top: 2rem; scrollbar-gutter: stable; }
+html[data-smooth-scroll] { scroll-behavior: smooth; }
 body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.75 var(--font); -webkit-font-smoothing: antialiased; transition: background-color 220ms ease, color 220ms ease; }
 .page { width: min(100% - 3rem, 44rem); margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1 0 auto; }
@@ -128,7 +132,7 @@ a span[aria-hidden] { display: inline-block; transition: transform 200ms var(--e
   button:hover { transform: rotate(-8deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html, html[data-smooth-scroll] { scroll-behavior: auto; }
   button, button svg, .social-links a, a span[aria-hidden], nav a::after { transition: none; }
   button:active, button:hover, a:hover span[aria-hidden] { transform: none; }
 }

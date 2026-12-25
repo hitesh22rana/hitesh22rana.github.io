@@ -26,7 +26,10 @@
   // order, whether an element is on screen at load or arrives on scroll.
   // Headings, text, lists, cards, icons and the footer all use it, so the
   // page flows as one motion instead of several competing ones.
-  const REVEAL = { y: 18, opacity: 0, duration: 0.75, ease: 'power3.out', force3D: true, clearProps: 'all' };
+  // Short and small on purpose: a long rise with a long ease tail reads as
+  // jitter and lag. No force3D either, matrix3d text rasterises unevenly
+  // mid-animation.
+  const REVEAL = { y: 10, opacity: 0, duration: 0.38, ease: 'power2.out', force3D: false, clearProps: 'all' };
   const revealTargets = [...document.querySelectorAll(
     'header, .intro > h1, .intro > p, .intro .social-links, .section-heading, ' +
     '.projects > li, .experience > li, .company, .open-source, .more-link, ' +
@@ -58,8 +61,19 @@
   // Reduced-motion / no-JS never reach the hiding above, so content stays
   // visible, and opacity (not autoAlpha) keeps below-fold targets in tab
   // order: focusing anything inside one reveals it immediately.
-  const play = (el, delay = 0) => {
+  // On a reload with restored scroll (or an anchor landing), the reader is
+  // already mid-page: content in view must appear in place, not rise into
+  // position, or the page feels like it shifted and scrolled on its own.
+  // Only the first observer batch gets this treatment; later arrivals on
+  // scroll animate normally.
+  let firstBatch = true;
+  const play = (el, delay = 0, instant = false) => {
     if (el.dataset.revealed) return;
+    if (instant) {
+      el.dataset.revealed = 'true';
+      gsap.set(el, { clearProps: 'all' });
+      return;
+    }
     // Marked revealed on start, not on queue, so focus arriving during the
     // stagger delay can overwrite the queued tween and reveal immediately.
     gsap.fromTo(el, { y: REVEAL.y, opacity: 0 },
@@ -67,9 +81,15 @@
         onStart: () => { el.dataset.revealed = 'true'; } });
   };
   const io = new IntersectionObserver((entries) => {
-    entries.filter((e) => e.isIntersecting)
+    const visible = entries.filter((e) => e.isIntersecting);
+    if (!visible.length) return;
+    // Sample scrollY here, not at script run: restoration may land after
+    // this script executes but before the first observer callback.
+    const instant = firstBatch && scrollY > 4;
+    firstBatch = false;
+    visible
       .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
-      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 6) * 0.07); });
+      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 4) * 0.03, instant); });
   }, { threshold: 0 });
   revealTargets.forEach((el) => {
     io.observe(el);

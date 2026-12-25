@@ -13,6 +13,13 @@
   // Armed now, not on DOMContentLoaded: deferred gsap/motion scripts block
   // that event, so a hung load would otherwise leave the page hidden.
   setTimeout(() => { if (root.dataset.reveal === 'pending') delete root.dataset.reveal; }, 2000);
+  // Enable smooth anchor scrolling only once the page has settled and the
+  // browser has restored the scroll position instantly (see style.css).
+  document.addEventListener('DOMContentLoaded', () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.smoothScroll = 'true';
+    }));
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('theme-toggle');
