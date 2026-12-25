@@ -234,8 +234,9 @@
             ? { autoAlpha: 1, duration: 0.6 }
             : { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '<');
         }
-        const fades = [...figure.querySelectorAll(fadeSel)].filter((el) =>
-          [...el.classList].some((c) => c.endsWith(`-${'abc'[i]}`)));
+        const suffix = 'abc'[i];
+        const fades = suffix ? [...figure.querySelectorAll(fadeSel)].filter((el) =>
+          [...el.classList].some((c) => c.endsWith(`-${suffix}`))) : [];
         if (fades.length) tl.to(fades, { autoAlpha: 1, duration: 0.35, stagger: 0.1 }, '-=0.2');
       });
       tl.to({}, { duration: 0.5 });
@@ -252,7 +253,7 @@
   animateDiagram(document.querySelector('figure[data-motion="stall"]'),
     '.stall-step', '.stall-line', '.stall-label, .stall-status, .stall-arrow');
   animateDiagram(document.querySelector('figure[data-motion="wal-status"]'),
-    '.wal-step', '.wal-line', '.wal-none');
+    '.wal-step', '.wal-line', '.wal-arrow');
 
   // Theme toggle bounce, timed with the circular reveal in theme.js.
   document.getElementById('theme-toggle')?.addEventListener('click', () => {

@@ -61,7 +61,7 @@
           <a href="../../#projects">projects</a>
           <a href="../../#work">work</a>
           <a href="../../#experiments">experiments</a>
-          <a href="../../#writings" class="nav-current">blogs</a>
+          <a href="../../#writings" class="nav-current" aria-current="page">blogs</a>
         </nav>
       </header>
 
@@ -71,14 +71,13 @@
           <h1>Replication slots will eat your disk</h1>
           <p class="lede">A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.</p>
 
-          <p># Replication slots will eat your disk</p>
           <p>A replication slot is a bookmark with consequences.</p>
           <p>It tells Postgres: this consumer may still need WAL from this point onward, so keep it until the consumer comes back. That is exactly what you want from a standby or a change data capture pipeline. It is also how a database with a healthy <code>max_wal_size</code> ends up with a <code>pg_wal</code> directory that keeps growing until the disk is full.</p>
           <p>The slot is not misbehaving. It is doing the job you gave it, for a consumer that may no longer exist.</p>
           <h2>What a slot actually promises</h2>
-          <p>Postgres writes every change to the write-ahead log, WAL, and flushes those records before the corresponding changes reach the data files. Normally, once a checkpoint has made old WAL segments unnecessary for crash recovery, Postgres recycles or removes them. A replication slot puts a floor under that cleanup. Segments from the slot&#x27;s <code>restart_lsn</code> onward stay, because the consumer might still need them.</p>
+          <p>Postgres writes WAL-logged changes to the write-ahead log, WAL, and flushes those records before the corresponding changes reach the data files. Normally, once a checkpoint has made old WAL segments unnecessary for crash recovery, Postgres recycles or removes them. A replication slot puts a floor under that cleanup. Segments from the slot&#x27;s <code>restart_lsn</code> onward stay, because the consumer might still need them.</p>
           <p>There are two kinds, and they feed different consumers:</p>
-          <ul class="post-list"><li>A <strong>physical slot</strong> feeds a standby. The standby streams WAL and replays it, byte for byte, to stay a copy of the primary.</li><li>A <strong>logical slot</strong> feeds decoded row changes from one database, through an output plugin such as <code>pgoutput</code>. Logical replication subscribers use these. So do CDC tools. If Debezium is publishing your Postgres changes to Kafka, there is a logical slot on the server it decodes from, usually the primary, and a stalled Kafka pipeline can fill that server&#x27;s disk. The two systems are more connected than the architecture diagram suggests.</li></ul>
+          <ul class="post-list"><li>A <strong>physical slot</strong> feeds a standby. The standby streams WAL and replays it to stay a copy of the primary.</li><li>A <strong>logical slot</strong> feeds decoded row changes from one database, through an output plugin such as <code>pgoutput</code>. Logical replication subscribers use these. So do CDC tools. If Debezium is publishing your Postgres changes to Kafka, there is a logical slot on the server it decodes from, usually the primary, and a stalled Kafka pipeline can fill that server&#x27;s disk. The two systems are more connected than the architecture diagram suggests.</li></ul>
           <p>Slots are durable. They persist independently of the connection using them and survive crashes. That durability is the point: a consumer can disconnect, restart, deploy, and resume from where it left off instead of starting over. It is also the trap. A permanent slot knows nothing about whether its consumer is alive. Disconnect the consumer forever and the slot still holds its position, politely, while WAL accumulates behind it. Temporary slots are the exception. They are dropped when the session ends, which is why ad hoc decoding work should use them.</p>
           <h2>The 3 a.m. version</h2>
           <p>The usual story goes like this. Someone creates a slot for a migration, a CDC experiment, or a standby that later gets decommissioned. The consumer goes away and the slot does not. Weeks later, disk usage alerts fire, <code>pg_wal</code> is enormous, and <code>max_wal_size</code> looks like it is being ignored.</p>
@@ -113,7 +112,7 @@
 <figcaption>The stall, in one picture. The slot keeps its promise to a consumer that is gone.</figcaption>
 </figure>
           <h2>Finding the slot that is holding your disk</h2>
-          <p>One query tells you most of what you need. It selects <code>inactive_since</code>, which needs Postgres 17 or later; drop that column on older versions.</p>
+          <p>Run this on the primary. One query tells you most of what you need. It selects <code>inactive_since</code>, which needs Postgres 17 or later; drop that column on older versions.</p>
           <figure class="code"><figcaption>finding the slot holding your disk</figcaption><pre tabindex="0" role="region" aria-label="Code: finding the slot holding your disk"><code><span class="tok-k">select</span>
   slot_name,
   slot_type,
@@ -122,28 +121,29 @@
   pg_size_pretty(
     pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)
   ) as retained_wal,
-  inactive_since
+  inactive_since,
+  invalidation_reason
 <span class="tok-k">from</span> pg_replication_slots
-<span class="tok-k">order</span> <span class="tok-k">by</span> pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) <span class="tok-k">desc</span> <span class="tok-k">nulls</span> <span class="tok-k">last</span>;</code></pre></figure>
+<span class="tok-k">order</span> <span class="tok-k">by</span> (wal_status = <span class="tok-s">'lost'</span>) <span class="tok-k">desc</span>,
+  pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) <span class="tok-k">desc</span> <span class="tok-k">nulls</span> <span class="tok-k">last</span>;</code></pre></figure>
           <figure class="diagram" tabindex="0" data-motion="wal-status" aria-label="Scrollable diagram: wal_status lifecycle from reserved to lost">
 <svg viewBox="0 0 680 168" role="img" aria-labelledby="d2t d2d">
 <title id="d2t">The wal_status lifecycle</title>
 <desc id="d2d">Reserved within max_wal_size, extended past it, unreserved when the retention limit is exceeded and WAL is due for removal, then lost when the slot is no longer usable and the consumer must resync.</desc>
-<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="svg-arrow"/></marker></defs>
 <g class="svg-box wal-step"><rect x="8" y="34" width="140" height="56" rx="8"/><text x="78" y="62" text-anchor="middle">reserved</text><text class="svg-sub" x="78" y="80" text-anchor="middle">within max_wal_size</text></g>
-<path class="svg-line wal-line" d="M148 62h24" marker-end="url(#arr2)"/>
+<path class="svg-line wal-line" d="M148 62h18"/><path class="svg-arrow wal-arrow wal-arrow-a" d="M164 56 L174 62 L164 68 z"/>
 <g class="svg-box wal-step"><rect x="174" y="34" width="140" height="56" rx="8"/><text x="244" y="62" text-anchor="middle">extended</text><text class="svg-sub" x="244" y="80" text-anchor="middle">held by the slot</text></g>
-<path class="svg-line wal-line" d="M314 62h24" marker-end="url(#arr2)"/>
+<path class="svg-line wal-line" d="M314 62h18"/><path class="svg-arrow wal-arrow wal-arrow-b" d="M330 56 L340 62 L330 68 z"/>
 <g class="svg-box wal-step"><rect x="340" y="34" width="140" height="56" rx="8"/><text x="410" y="62" text-anchor="middle">unreserved</text><text class="svg-sub" x="410" y="80" text-anchor="middle">past the cap</text></g>
-<path class="svg-line wal-line" d="M480 62h24" marker-end="url(#arr2)"/>
+<path class="svg-line wal-line" d="M480 62h18"/><path class="svg-arrow wal-arrow wal-arrow-c" d="M496 56 L506 62 L496 68 z"/>
 <g class="svg-box svg-accent-box wal-step"><rect x="506" y="34" width="140" height="56" rx="8"/><text x="576" y="62" text-anchor="middle">lost</text><text class="svg-sub" x="576" y="80" text-anchor="middle">consumer resyncs</text></g>
 <text class="svg-label svg-muted-text" x="340" y="132" text-anchor="middle">max_slot_wal_keep_size decides where this stops</text>
 </svg>
-<figcaption>wal_status is the early warning. Alert before it reaches lost.</figcaption>
+<figcaption>wal_status is the early warning. Unreserved can still recover if the consumer catches up before the next checkpoint.</figcaption>
 </figure>
           <p>What to look for:</p>
           <ul class="post-list"><li><code>active = false</code> with a large <code>retained_wal</code>. Nobody is reading, and the pile is growing. This is the classic orphaned slot.</li><li><code>active = true</code> with a large and growing <code>retained_wal</code>. The consumer is connected but falling behind, or stuck on one huge transaction. For a logical slot, <code>restart_lsn</code> can also sit far behind <code>confirmed_flush_lsn</code> while a long-running transaction is still open, because decoding may need WAL from before that transaction started.</li><li><code>wal_status</code> tells you how much trouble you are in. <code>reserved</code> means the retained WAL is within <code>max_wal_size</code>. <code>extended</code> means retention has grown past that, held by the slot or by <code>wal_keep_size</code>. <code>unreserved</code> typically means the slot has exceeded its retention limit and required WAL is due to be removed at the next checkpoint. <code>lost</code> means the slot is no longer usable and the consumer has to start over.</li></ul>
-          <p>Two things not to do while panicking. Do not delete files from <code>pg_wal</code> by hand. Postgres owns that directory, and removing segments it expects to find can corrupt the cluster. And do not drop a slot before you know who owns it. Dropping is instant and irreversible for that consumer. If the WAL it needed is gone, a standby needs a fresh base backup and a CDC consumer needs a new snapshot. If the WAL is still around, through <code>wal_keep_size</code> or an archive, recovery can be cheaper.</p>
+          <p>Two things not to do while panicking. Do not delete files from <code>pg_wal</code> by hand. Postgres owns that directory, and removing segments it expects to find can corrupt the cluster. And do not drop a slot before you know who owns it. Dropping is instant and irreversible for that consumer. If the WAL it needed is gone, a standby needs a fresh base backup and a CDC consumer needs a new snapshot. Archived WAL can still save a standby. It cannot save a dropped logical slot, that consumer resyncs regardless.</p>
           <p>If the consumer is genuinely dead, dropping the slot is the fix:</p>
           <figure class="code"><figcaption>dropping a dead consumer's slot</figcaption><pre tabindex="0" role="region" aria-label="Code: dropping a dead consumer's slot"><code><span class="tok-k">select</span> pg_drop_replication_slot(<span class="tok-s">&#x27;the_orphaned_slot&#x27;</span>);</code></pre></figure>
           <p>An active slot cannot be dropped, which is a useful guardrail. Inactive orphans are the classic danger, but a connected consumer that is stuck or falling behind can grow the pile too.</p>
@@ -154,14 +154,15 @@
 <span class="tok-k">select</span> pg_reload_conf();</code></pre></figure>
           <p>Past the cap, at checkpoint time, Postgres invalidates the slot instead of keeping the WAL. <code>wal_status</code> becomes <code>lost</code>, that slot stops being the thing filling the disk, and the consumer usually has to resync from scratch. Total <code>pg_wal</code> can still exceed the cap, through <code>max_wal_size</code>, <code>wal_keep_size</code>, unarchived WAL, and writes between checkpoints, so the cap needs headroom around it. That is a real cost. It is also a much smaller cost than a primary that cannot write WAL.</p>
           <p>Pick the number from your disk, not from a blog post. It should be comfortably larger than what a healthy consumer lags during a deploy or a brief outage, and comfortably smaller than the free space you are willing to burn while nobody is watching. If your WAL volume fills in a day at peak write rate, a cap measured in weeks of WAL is decoration.</p>
-          <p>While the cap is set, <code>safe_wal_size</code> in <code>pg_replication_slots</code> tells you how many more bytes can be written before a slot is in danger of being lost. It is <code>null</code> when the cap is <code>-1</code>, and also when the slot is already lost, so alert on the transition and not just the value. Alert on <code>safe_wal_size</code> shrinking, on <code>wal_status</code> leaving <code>reserved</code>, and on any slot staying inactive. Retained WAL alone is a lagging indicator. By the time it is huge, the incident has been running for a while.</p>
+          <p>While the cap is set, <code>safe_wal_size</code> in <code>pg_replication_slots</code> tells you how many more bytes can be written before a slot is in danger of being lost. It is <code>null</code> when the cap is <code>-1</code>, and also when the slot is already lost, so alert on the transition and not just the value. Alert on <code>safe_wal_size</code> shrinking past a threshold, on <code>wal_status</code> reaching <code>unreserved</code>, and on inactive duration, excluding synced standby slots. Retained WAL alone is a lagging indicator. By the time it is huge, the incident has been running for a while.</p>
+          <p>Postgres 18 also has <code>idle_replication_slot_timeout</code>, disabled by default, which invalidates slots inactive too long at checkpoint time, synced standby slots exempt. The timeout bounds idle time, the cap bounds bytes, and only the cap protects the disk at high WAL rates. Use both where you can.</p>
           <p>Do not confuse the cap with <code>wal_keep_size</code>. That setting keeps a floor of extra WAL around for standbys that do not use slots. It guarantees nothing to any particular consumer. Slots are the guarantee; the cap limits it.</p>
           <h2>Failover makes slots someone else&#x27;s problem too</h2>
-          <p>Logical slots on the primary used to stay there. Fail over, and the new primary had no copy of the slot, so subscribers and CDC tools had to resnapshot. Postgres 17 added failover slots to fix this. Create the logical slot with <code>failover = true</code>. On the standby, set <code>sync_replication_slots = on</code> and <code>hot_standby_feedback = on</code>, give it a physical slot through <code>primary_slot_name</code>, and make sure <code>primary_conninfo</code> carries a valid <code>dbname</code>, without which synchronization does not work. On the primary, listing that physical slot in <code>synchronized_standby_slots</code> is strongly recommended, so logical consumers do not run ahead of what the standby has. A background worker on the standby keeps its copy of the slot in sync. After promotion, the consumer can resume from the new primary if the synced slot is persistent and had reached <code>synced = true</code> before the failover, though the synced position can lag and redeliver some changes.</p>
+          <p>Logical slots on the primary used to stay there. Fail over, and the new primary had no copy of the slot, so subscribers and CDC tools had to resnapshot. Postgres 17 added failover slots to fix this. Create the logical slot with <code>failover = true</code>. On the standby, set <code>sync_replication_slots = on</code> and <code>hot_standby_feedback = on</code>, give it a physical slot through <code>primary_slot_name</code>, and make sure <code>primary_conninfo</code> carries a valid <code>dbname</code>, without which synchronization does not work. On the primary, listing that physical slot in <code>synchronized_standby_slots</code> is strongly recommended, so logical consumers do not run ahead of what the standby has. A background worker on the standby keeps its copy of the slot in sync. After promotion, the consumer can resume from the new primary if the synced slot is persistent and had reached <code>synced = true</code> with <code>invalidation_reason</code> null before the failover, though the synced position can lag and redeliver some changes.</p>
           <p>Now there are slots on the standby too, synced copies that sit inactive by design. Inactive is normal there, which makes monitoring slightly harder and ownership more important. Every slot in the cluster should have a named owner, a purpose, and a decommissioning step that drops it. Slots created by hand during an incident are the ones that eat disks later.</p>
           <h2>The honest summary</h2>
           <p>A replication slot is Postgres keeping a promise: your place in the stream is saved, and the WAL you still need will be here when you return.</p>
-          <p>The promise has no expiry date by default. So give it one. Know which slots exist and who owns them. Alert on inactive slots and shrinking <code>safe_wal_size</code>, not just on disk percentage. Set <code>max_slot_wal_keep_size</code> so a dead consumer loses its place instead of taking the primary with it.</p>
+          <p>The promise has no expiry date by default. So give it one. Know which slots exist and who owns them. Alert on inactive duration and shrinking <code>safe_wal_size</code>, not just on disk percentage. Set <code>max_slot_wal_keep_size</code> so a dead consumer loses its place instead of taking the primary with it.</p>
           <p>Slots are the right tool. Just remember that each one is a durable claim on your disk, and claims do not expire on their own.</p>
         </article>
       </main>
