@@ -6,19 +6,39 @@
   try { preference = localStorage.getItem('theme'); } catch { /* Storage can be disabled. */ }
   if (preference !== 'light' && preference !== 'dark') preference = null;
   root.dataset.theme = preference || (system.matches ? 'dark' : 'light');
+  root.dataset.js = 'true';
   // Hide reveal targets before first paint (see style.css); motion.js
   // takes over from here, or clears this if it cannot animate. The timeout
   // below is the failsafe if motion.js never runs.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.reveal = 'pending';
   // Armed now, not on DOMContentLoaded: deferred gsap/motion scripts block
   // that event, so a hung load would otherwise leave the page hidden.
-  setTimeout(() => { if (root.dataset.reveal === 'pending') delete root.dataset.reveal; }, 2000);
-  // Enable smooth anchor scrolling only once the page has settled and the
-  // browser has restored the scroll position instantly (see style.css).
-  document.addEventListener('DOMContentLoaded', () => {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.smoothScroll = 'true';
-    }));
+  // Terminal state, not deletion: a motion.js arriving after this must not
+  // hide already-visible content and replay the reveal (flash-hide-shift).
+  setTimeout(() => { if (root.dataset.reveal === 'pending') root.dataset.reveal = 'expired'; }, 2000);
+  // Glide same-page anchor clicks (navbar blogs link) instead of CSS
+  // scroll-behavior: smooth, which also animates reload scroll
+  // restoration and hash landings, scrolling the page down on reload.
+  // Cross-page anchors (../#writings) keep the browser's instant landing,
+  // and the skip link stays instant for keyboard users.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link || link.classList.contains('skip-link')) return;
+    if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let id = link.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    // Native fragment navigation also moves focus and the sequential
+    // navigation starting point; scrollIntoView alone does not, so Tab
+    // would continue from the navbar instead of the destination.
+    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: 'smooth' });
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   });
 
   document.addEventListener('DOMContentLoaded', () => {
