@@ -6,6 +6,13 @@
   try { preference = localStorage.getItem('theme'); } catch { /* Storage can be disabled. */ }
   if (preference !== 'light' && preference !== 'dark') preference = null;
   root.dataset.theme = preference || (system.matches ? 'dark' : 'light');
+  // Hide reveal targets before first paint (see style.css); motion.js
+  // takes over from here, or clears this if it cannot animate. The timeout
+  // below is the failsafe if motion.js never runs.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.reveal = 'pending';
+  // Armed now, not on DOMContentLoaded: deferred gsap/motion scripts block
+  // that event, so a hung load would otherwise leave the page hidden.
+  setTimeout(() => { if (root.dataset.reveal === 'pending') delete root.dataset.reveal; }, 2000);
 
   document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('theme-toggle');

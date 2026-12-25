@@ -17,51 +17,24 @@
     updateProgress();
   }
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !('IntersectionObserver' in window)) return;
-
-  // Split a heading into masked words (screen readers keep the intact text).
-  const splitWords = (el) => {
-    const label = el.textContent.trim();
-    const accent = el.querySelector('.accent')?.textContent || '';
-    el.setAttribute('aria-label', label);
-    el.innerHTML = label.split(' ').map((word, i, words) => {
-      const html = accent && i === words.length - 1 && word.endsWith(accent)
-        ? `${word.slice(0, -accent.length)}<span class="accent">${accent}</span>` : word;
-      return `<span class="w" aria-hidden="true"><span class="wi">${html}</span></span>`;
-    }).join(' ');
-    return el.querySelectorAll('.wi');
-  };
-  const nameEl = document.getElementById('name');
-  if (nameEl) splitWords(nameEl);
-
-  // The one reveal vocabulary: words rise through masks, blocks rise and fade, icons pop.
-  const RISE = { y: 28, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, force3D: true, clearProps: 'all' };
-  const WORD = { yPercent: 115, rotation: 5, duration: 0.85, ease: 'expo.out', stagger: 0.06, force3D: true };
-  const POP = { y: 14, scale: 0.6, opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.07, force3D: true, clearProps: 'all' };
-
-  // Hero entrance, once on load, tightly overlapped so it lands with the rest.
-  const hero = gsap.timeline();
-  hero.from('header', { y: -18, opacity: 0, duration: 0.6, ease: 'expo.out', clearProps: 'all' });
-  if (nameEl) hero.from('#name .wi', { ...WORD }, 0.1);
-  if (document.querySelector('.intro p')) hero.from('.intro p', { ...RISE, stagger: 0.1 }, 0.45);
-  if (document.querySelector('.intro .social-links li')) hero.from('.intro .social-links li', { ...POP }, 0.85);
-
-  // Post pages get the same entrance as the home hero: meta rises, the
-  // title words come up through their masks, then the lede and opening
-  // paragraphs rise in sequence. Later sections keep the scroll reveals.
-  const post = document.querySelector('.post');
-  if (post) {
-    const title = post.querySelector('h1');
-    if (title) splitWords(title);
-    const opening = [];
-    for (const el of post.children) {
-      if (el.tagName === 'H2') break;
-      if (el.classList.contains('lede') || (el.tagName === 'P' && !el.classList.contains('post-meta'))) opening.push(el);
-    }
-    if (post.querySelector('.post-meta')) hero.from('.post-meta', { ...RISE }, 0.05);
-    if (title) hero.from('.post h1 .wi', { ...WORD }, 0.15);
-    if (opening.length) hero.from(opening, { ...RISE, stagger: 0.1 }, 0.5);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !('IntersectionObserver' in window)) {
+    delete document.documentElement.dataset.reveal;
+    return;
   }
+
+  // One reveal for every page: the same gentle rise and fade, in document
+  // order, whether an element is on screen at load or arrives on scroll.
+  // Headings, text, lists, cards, icons and the footer all use it, so the
+  // page flows as one motion instead of several competing ones.
+  const REVEAL = { y: 18, opacity: 0, duration: 0.75, ease: 'power3.out', force3D: true, clearProps: 'all' };
+  const revealTargets = [...document.querySelectorAll(
+    'header, .intro > h1, .intro > p, .intro .social-links, .section-heading, ' +
+    '.projects > li, .experience > li, .company, .open-source, .more-link, ' +
+    '.blog-list > li, .post > *, footer')];
+  gsap.set(revealTargets, { y: REVEAL.y, opacity: 0 });
+  // Inline styles hold the hidden state now; drop the pre-paint CSS hiding
+  // theme.js set before first paint so there is no flash-hide-reveal.
+  document.documentElement.dataset.reveal = 'ready';
 
   // Cursor spotlight in the hero (fine pointers only); fades in on first move.
   const intro = document.querySelector('.intro');
@@ -78,52 +51,28 @@
     intro.addEventListener('pointerleave', () => gsap.to(spot, { opacity: 0, duration: 0.5 }));
   }
 
-  // Scroll reveals: one IntersectionObserver for everything. Visibility is
-  // geometric, so it fires at load, on scroll, on anchor jumps and at page
-  // bottom alike, unlike scroll-position triggers, which can be unreachable
-  // (footer at max scroll) or already passed (in-view headings on reload).
-  // Reduced-motion / no-JS never reach the hiding below, so content stays visible.
+  // Scroll reveals use the same REVEAL above. One IntersectionObserver for
+  // everything: visibility is geometric, so it fires at load, on scroll, on
+  // anchor jumps and at page bottom alike. Elements arriving together
+  // stagger in document order, capped so a long jump never queues a lag.
+  // Reduced-motion / no-JS never reach the hiding above, so content stays
+  // visible, and opacity (not autoAlpha) keeps below-fold targets in tab
+  // order: focusing anything inside one reveals it immediately.
   const play = (el, delay = 0) => {
     if (el.dataset.revealed) return;
-    el.dataset.revealed = 'true';
-    if (el.dataset.reveal === 'word') {
-      gsap.fromTo(el.querySelectorAll('.wi'),
-        { yPercent: 115, rotation: 5 },
-        { ...WORD, yPercent: 0, rotation: 0, delay });
-    } else if (el.dataset.reveal === 'pop') {
-      gsap.fromTo(el,
-        { y: 14, scale: 0.6, opacity: 0 },
-        { ...POP, y: 0, scale: 1, opacity: 1, delay });
-    } else {
-      gsap.fromTo(el,
-        { y: 28, opacity: 0 },
-        { ...RISE, y: 0, opacity: 1, delay });
-    }
+    // Marked revealed on start, not on queue, so focus arriving during the
+    // stagger delay can overwrite the queued tween and reveal immediately.
+    gsap.fromTo(el, { y: REVEAL.y, opacity: 0 },
+      { ...REVEAL, y: 0, opacity: 1, delay, overwrite: 'auto',
+        onStart: () => { el.dataset.revealed = 'true'; } });
   };
-
-  const targets = [];
-  document.querySelectorAll('.section-heading h2').forEach((heading) => {
-    heading.dataset.reveal = 'word';
-    gsap.set(splitWords(heading), { yPercent: 115, rotation: 5 });
-    targets.push(heading);
-  });
-  document.querySelectorAll('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer')
-    .forEach((el) => { el.dataset.reveal = 'rise'; targets.push(el); });
-  gsap.set('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer', { y: 28, opacity: 0 });
-  document.querySelectorAll('footer .social-links li')
-    .forEach((el) => { el.dataset.reveal = 'pop'; targets.push(el); });
-  if (document.querySelector('footer .social-links li')) gsap.set('footer .social-links li', { y: 14, scale: 0.6, opacity: 0 });
-
-  // Entries arriving together (load, jumps) stagger in document order.
   const io = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting)
       .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
-      .forEach((e, i) => { io.unobserve(e.target); play(e.target, i * 0.08); });
+      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 6) * 0.07); });
   }, { threshold: 0 });
-  targets.forEach((el) => {
+  revealTargets.forEach((el) => {
     io.observe(el);
-    // Opacity (not autoAlpha) keeps below-fold targets in tab order; focusing
-    // anything inside one (or the target itself) reveals it immediately.
     el.addEventListener('focusin', () => { io.unobserve(el); play(el); });
   });
 
