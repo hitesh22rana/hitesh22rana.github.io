@@ -4,9 +4,36 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Metric-matched fallback: Geist runs about 6% wider than Helvetica/Arial
+   at the same size, so an unadjusted fallback rewraps paragraphs when the
+   swap lands and the page shifts under the reader, worst on a hard reload
+   with restored scroll. Scaling the fallback to Geist's advances and
+   vertical metrics holds line breaks and block heights across the swap. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans");
+  font-weight: 100 500;
+  size-adjust: 106%;
+  ascent-override: 95%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+/* Bold weights need their own face: a single regular face intercepts
+   550/600 text and synthesizes (or renders regular), narrower than Geist
+   semibold, so strong-heavy lines rewrap on swap. Geist 600 runs about
+   2% wider than Helvetica/Arial Bold, hence the smaller adjustment. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 501 900;
+  size-adjust: 102%;
+  ascent-override: 98%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font: Geist, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font: Geist, "Geist Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
   --background: #faf9f6;
   --text: #30302e;
