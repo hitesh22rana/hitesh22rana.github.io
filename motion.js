@@ -34,10 +34,16 @@
     'header, .intro > h1, .intro > p, .intro .social-links, .section-heading, ' +
     '.projects > li, .experience > li, .company, .open-source, .more-link, ' +
     '.blog-list > li, .post > *, footer')];
-  gsap.set(revealTargets, { y: REVEAL.y, opacity: 0 });
-  // Inline styles hold the hidden state now; drop the pre-paint CSS hiding
-  // theme.js set before first paint so there is no flash-hide-reveal.
-  document.documentElement.dataset.reveal = 'ready';
+  // If theme.js's 2s failsafe already expired, content is visible: hiding
+  // it now to replay the reveal would flash-hide-shift. Skip reveal
+  // hiding and observing; diagrams and spotlight below still run.
+  const revealExpired = document.documentElement.dataset.reveal === 'expired';
+  if (!revealExpired) {
+    gsap.set(revealTargets, { y: REVEAL.y, opacity: 0 });
+    // Inline styles hold the hidden state now; drop the pre-paint CSS
+    // hiding theme.js set before first paint, no flash-hide-reveal.
+    document.documentElement.dataset.reveal = 'ready';
+  }
 
   // Cursor spotlight in the hero (fine pointers only); fades in on first move.
   const intro = document.querySelector('.intro');
@@ -64,13 +70,48 @@
   // On a reload with restored scroll (or an anchor landing), the reader is
   // already mid-page: content in view must appear in place, not rise into
   // position, or the page feels like it shifted and scrolled on its own.
-  // Only the first observer batch gets this treatment; later arrivals on
-  // scroll animate normally.
-  let firstBatch = true;
+  // Restoration can land after the first observer batch, so this is not
+  // first-batch only: until the reader actually scrolls, anything already
+  // in view at a restored position appears instantly. Their first wheel,
+  // touch or scroll key ends that, and later arrivals animate.
+  let readerScrolled = false;
+  const markReaderScrolled = () => { readerScrolled = true; };
+  // No once: a ctrl-wheel zoom must not consume the wheel listener, and
+  // BFCache re-arm needs both listeners still alive. Marking is idempotent.
+  addEventListener('wheel', (e) => { if (!e.ctrlKey) markReaderScrolled(); },
+    { passive: true });
+  addEventListener('touchmove', markReaderScrolled, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+      markReaderScrolled();
+    }
+  }, { passive: true });
+  // A same-page anchor glide is reader-initiated too: without this, mouse
+  // and keyboard users get instant reveal at the destination, touch users
+  // get the animation. Observer callbacks are async, so click-time is
+  // early enough.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('a[href^="#"]:not(.skip-link)')) markReaderScrolled();
+  });
+  // Bound the instant window: scrollbar drags and other unlisted inputs
+  // fire none of the listeners above, so without this they would get
+  // instant reveal all session. Restoration landing over a second after
+  // load would animate, a much narrower window.
+  const expireInstant = () => setTimeout(markReaderScrolled, 1000);
+  if (document.readyState === 'complete') expireInstant();
+  else addEventListener('load', expireInstant, { once: true });
+  // BFCache return is another restored landing: re-arm instant reveal.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) { readerScrolled = false; expireInstant(); }
+  });
   const play = (el, delay = 0, instant = false) => {
-    if (el.dataset.revealed) return;
+    // Instant before the revealed check: focus arriving mid-tween must
+    // still stop the rise, or the focus outline rides it.
+    if (!instant && el.dataset.revealed) return;
     if (instant) {
       el.dataset.revealed = 'true';
+      gsap.killTweensOf(el);
       gsap.set(el, { clearProps: 'all' });
       return;
     }
@@ -84,17 +125,19 @@
     const visible = entries.filter((e) => e.isIntersecting);
     if (!visible.length) return;
     // Sample scrollY here, not at script run: restoration may land after
-    // this script executes but before the first observer callback.
-    const instant = firstBatch && scrollY > 4;
-    firstBatch = false;
+    // this script executes and after earlier observer callbacks.
+    const instant = !readerScrolled && scrollY > 4;
     visible
       .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
       .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 4) * 0.03, instant); });
   }, { threshold: 0 });
-  revealTargets.forEach((el) => {
-    io.observe(el);
-    el.addEventListener('focusin', () => { io.unobserve(el); play(el); });
-  });
+  if (!revealExpired) {
+    revealTargets.forEach((el) => {
+      io.observe(el);
+      // Instant on focus: an animated rise moves the focus outline too.
+      el.addEventListener('focusin', () => { io.unobserve(el); play(el, 0, true); });
+    });
+  }
 
   // Worker-lock diagram as a motion graphic: each claim draws in sequence,
   // A locks row 1, B skips to row 2, C finds row 3 leased. The markup ships
