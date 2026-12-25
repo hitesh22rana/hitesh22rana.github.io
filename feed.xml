@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Replication slots will eat your disk</title>
+      <link>https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0530</pubDate>
+      <description>A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.</description>
+    </item>
+    <item>
       <title>Work history and achievements</title>
       <link>https://hitesh22rana.github.io/#work</link>
       <guid isPermaLink="false">https://hitesh22rana.github.io/#work-achievements-2026-12-23</guid>

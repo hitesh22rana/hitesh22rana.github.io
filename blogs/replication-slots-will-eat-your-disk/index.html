@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YnwHj0i7ndjyPLmxqwCik2lqDn9jdg+xRoj54bDiHmM='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Replication slots will eat your disk | Hitesh Rana">
+    <meta property="og:description" content="A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Replication slots will eat your disk | Hitesh Rana">
+    <meta name="twitter:description" content="A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="../../theme.js"></script>
+    <script src="../../gsap.min.js" defer></script>
+    <script src="../../motion.js" defer></script>
+    <link rel="stylesheet" href="../../style.css">
+    <meta property="article:published_time" content="2026-12-25">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Replication slots will eat your disk",
+  "description": "A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.",
+  "datePublished": "2026-12-25",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/"
+}</script>
+    <title>Replication slots will eat your disk | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2026-12-25">25 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>6 min read</span></p>
+          <h1>Replication slots will eat your disk</h1>
+          <p class="lede">A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.</p>
+
+          <p># Replication slots will eat your disk</p>
+          <p>A replication slot is a bookmark with consequences.</p>
+          <p>It tells Postgres: this consumer may still need WAL from this point onward, so keep it until the consumer comes back. That is exactly what you want from a standby or a change data capture pipeline. It is also how a database with a healthy <code>max_wal_size</code> ends up with a <code>pg_wal</code> directory that keeps growing until the disk is full.</p>
+          <p>The slot is not misbehaving. It is doing the job you gave it, for a consumer that may no longer exist.</p>
+          <h2>What a slot actually promises</h2>
+          <p>Postgres writes every change to the write-ahead log, WAL, and flushes those records before the corresponding changes reach the data files. Normally, once a checkpoint has made old WAL segments unnecessary for crash recovery, Postgres recycles or removes them. A replication slot puts a floor under that cleanup. Segments from the slot&#x27;s <code>restart_lsn</code> onward stay, because the consumer might still need them.</p>
+          <p>There are two kinds, and they feed different consumers:</p>
+          <ul class="post-list"><li>A <strong>physical slot</strong> feeds a standby. The standby streams WAL and replays it, byte for byte, to stay a copy of the primary.</li><li>A <strong>logical slot</strong> feeds decoded row changes from one database, through an output plugin such as <code>pgoutput</code>. Logical replication subscribers use these. So do CDC tools. If Debezium is publishing your Postgres changes to Kafka, there is a logical slot on the server it decodes from, usually the primary, and a stalled Kafka pipeline can fill that server&#x27;s disk. The two systems are more connected than the architecture diagram suggests.</li></ul>
+          <p>Slots are durable. They persist independently of the connection using them and survive crashes. That durability is the point: a consumer can disconnect, restart, deploy, and resume from where it left off instead of starting over. It is also the trap. A permanent slot knows nothing about whether its consumer is alive. Disconnect the consumer forever and the slot still holds its position, politely, while WAL accumulates behind it. Temporary slots are the exception. They are dropped when the session ends, which is why ad hoc decoding work should use them.</p>
+          <h2>The 3 a.m. version</h2>
+          <p>The usual story goes like this. Someone creates a slot for a migration, a CDC experiment, or a standby that later gets decommissioned. The consumer goes away and the slot does not. Weeks later, disk usage alerts fire, <code>pg_wal</code> is enormous, and <code>max_wal_size</code> looks like it is being ignored.</p>
+          <p>It is not being ignored. <code>max_wal_size</code> is a soft target for WAL between checkpoints. A slot&#x27;s retention requirement wins over it. Checkpoints keep happening. They just cannot remove the segments the slot is holding.</p>
+          <p>There is a second, quieter tax. A slot can also hold back vacuum. The <code>xmin</code> and <code>catalog_xmin</code> columns in <code>pg_replication_slots</code> record the oldest transaction the slot still needs. An established logical slot holds <code>catalog_xmin</code>, so vacuum cannot clean up system catalog tuples it still needs, and the catalogs bloat. A slot <code>xmin</code>, typically from a physical slot storing standby feedback, holds back vacuum on user tables the same way. Either way, a stuck slot grows more than <code>pg_wal</code>.</p>
+          <p>If the disk actually fills, the primary is the thing that goes down. The consumer that caused it is usually already gone.</p>
+          <figure class="diagram" tabindex="0" data-motion="stall" aria-label="Scrollable diagram: a stalled consumer freezes restart_lsn and WAL segments pile up">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">A stalled consumer freezes restart_lsn</title>
+<desc id="d1d">The primary writes WAL segments and the consumer confirms its position, so restart_lsn advances and old segments recycle. When the consumer stops, restart_lsn freezes and segments pile up until the disk fills.</desc>
+<g class="svg-box stall-step stall-primary"><rect x="8" y="24" width="150" height="44" rx="8"/><text x="83" y="51" text-anchor="middle">primary writes WAL</text></g>
+<g class="svg-box stall-step stall-consumer"><rect x="8" y="104" width="150" height="44" rx="8"/><text x="83" y="131" text-anchor="middle">consumer reads</text></g>
+<g class="svg-box svg-dim stall-step stall-stopped"><rect x="8" y="184" width="150" height="44" rx="8"/><text x="83" y="211" text-anchor="middle">consumer stops</text></g>
+<path class="svg-line svg-accent-line stall-line stall-line-a" d="M158 46 C 280 46, 340 52, 448 58"/>
+<path class="svg-line stall-line stall-line-b" d="M158 126 C 280 126, 340 128, 448 130"/>
+<path class="svg-line svg-dashed stall-line stall-line-c" d="M158 206 C 280 206, 340 204, 448 202"/>
+<path class="svg-arrow stall-arrow stall-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow stall-arrow stall-arrow-b" d="M440 124 L452 130 L440 136 z"/>
+<path class="svg-arrow stall-arrow stall-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label svg-accent-text stall-label stall-label-a" x="250" y="38">segments recycle</text>
+<text class="svg-label stall-label stall-label-b" x="230" y="118">restart_lsn advances</text>
+<text class="svg-label svg-muted-text stall-label stall-label-c" x="240" y="196">restart_lsn frozen</text>
+<g class="svg-table">
+<rect x="452" y="16" width="220" height="220" rx="10"/>
+<path d="M452 52h220M452 124h220M452 196h220"/>
+<text class="svg-table-head" x="470" y="40">pg_wal</text>
+<text x="470" y="84">old segments</text><text class="svg-accent-text stall-status stall-status-a" x="652" y="84" text-anchor="end">recycled</text>
+<text x="470" y="156">retained WAL</text><text class="stall-status stall-status-b" x="652" y="156" text-anchor="end">small</text>
+<text class="svg-muted-text" x="470" y="222">segments pile up</text><text class="svg-muted-text stall-status stall-status-c" x="652" y="222" text-anchor="end">disk fills</text>
+</g>
+</svg>
+<figcaption>The stall, in one picture. The slot keeps its promise to a consumer that is gone.</figcaption>
+</figure>
+          <h2>Finding the slot that is holding your disk</h2>
+          <p>One query tells you most of what you need. It selects <code>inactive_since</code>, which needs Postgres 17 or later; drop that column on older versions.</p>
+          <figure class="code"><figcaption>finding the slot holding your disk</figcaption><pre tabindex="0" role="region" aria-label="Code: finding the slot holding your disk"><code><span class="tok-k">select</span>
+  slot_name,
+  slot_type,
+  active,
+  wal_status,
+  pg_size_pretty(
+    pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)
+  ) as retained_wal,
+  inactive_since
+<span class="tok-k">from</span> pg_replication_slots
+<span class="tok-k">order</span> <span class="tok-k">by</span> pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) <span class="tok-k">desc</span> <span class="tok-k">nulls</span> <span class="tok-k">last</span>;</code></pre></figure>
+          <figure class="diagram" tabindex="0" data-motion="wal-status" aria-label="Scrollable diagram: wal_status lifecycle from reserved to lost">
+<svg viewBox="0 0 680 168" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">The wal_status lifecycle</title>
+<desc id="d2d">Reserved within max_wal_size, extended past it, unreserved when the retention limit is exceeded and WAL is due for removal, then lost when the slot is no longer usable and the consumer must resync.</desc>
+<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="svg-arrow"/></marker></defs>
+<g class="svg-box wal-step"><rect x="8" y="34" width="140" height="56" rx="8"/><text x="78" y="62" text-anchor="middle">reserved</text><text class="svg-sub" x="78" y="80" text-anchor="middle">within max_wal_size</text></g>
+<path class="svg-line wal-line" d="M148 62h24" marker-end="url(#arr2)"/>
+<g class="svg-box wal-step"><rect x="174" y="34" width="140" height="56" rx="8"/><text x="244" y="62" text-anchor="middle">extended</text><text class="svg-sub" x="244" y="80" text-anchor="middle">held by the slot</text></g>
+<path class="svg-line wal-line" d="M314 62h24" marker-end="url(#arr2)"/>
+<g class="svg-box wal-step"><rect x="340" y="34" width="140" height="56" rx="8"/><text x="410" y="62" text-anchor="middle">unreserved</text><text class="svg-sub" x="410" y="80" text-anchor="middle">past the cap</text></g>
+<path class="svg-line wal-line" d="M480 62h24" marker-end="url(#arr2)"/>
+<g class="svg-box svg-accent-box wal-step"><rect x="506" y="34" width="140" height="56" rx="8"/><text x="576" y="62" text-anchor="middle">lost</text><text class="svg-sub" x="576" y="80" text-anchor="middle">consumer resyncs</text></g>
+<text class="svg-label svg-muted-text" x="340" y="132" text-anchor="middle">max_slot_wal_keep_size decides where this stops</text>
+</svg>
+<figcaption>wal_status is the early warning. Alert before it reaches lost.</figcaption>
+</figure>
+          <p>What to look for:</p>
+          <ul class="post-list"><li><code>active = false</code> with a large <code>retained_wal</code>. Nobody is reading, and the pile is growing. This is the classic orphaned slot.</li><li><code>active = true</code> with a large and growing <code>retained_wal</code>. The consumer is connected but falling behind, or stuck on one huge transaction. For a logical slot, <code>restart_lsn</code> can also sit far behind <code>confirmed_flush_lsn</code> while a long-running transaction is still open, because decoding may need WAL from before that transaction started.</li><li><code>wal_status</code> tells you how much trouble you are in. <code>reserved</code> means the retained WAL is within <code>max_wal_size</code>. <code>extended</code> means retention has grown past that, held by the slot or by <code>wal_keep_size</code>. <code>unreserved</code> typically means the slot has exceeded its retention limit and required WAL is due to be removed at the next checkpoint. <code>lost</code> means the slot is no longer usable and the consumer has to start over.</li></ul>
+          <p>Two things not to do while panicking. Do not delete files from <code>pg_wal</code> by hand. Postgres owns that directory, and removing segments it expects to find can corrupt the cluster. And do not drop a slot before you know who owns it. Dropping is instant and irreversible for that consumer. If the WAL it needed is gone, a standby needs a fresh base backup and a CDC consumer needs a new snapshot. If the WAL is still around, through <code>wal_keep_size</code> or an archive, recovery can be cheaper.</p>
+          <p>If the consumer is genuinely dead, dropping the slot is the fix:</p>
+          <figure class="code"><figcaption>dropping a dead consumer's slot</figcaption><pre tabindex="0" role="region" aria-label="Code: dropping a dead consumer's slot"><code><span class="tok-k">select</span> pg_drop_replication_slot(<span class="tok-s">&#x27;the_orphaned_slot&#x27;</span>);</code></pre></figure>
+          <p>An active slot cannot be dropped, which is a useful guardrail. Inactive orphans are the classic danger, but a connected consumer that is stuck or falling behind can grow the pile too.</p>
+          <h2>Decide in advance who dies</h2>
+          <p>Since Postgres 13, <code>max_slot_wal_keep_size</code> caps how much WAL a slot may retain. The default is <code>-1</code>, which means no limit. That default chooses the consumer over the primary, every time, without asking.</p>
+          <p>Setting a cap flips the choice:</p>
+          <figure class="code"><figcaption>capping retained WAL</figcaption><pre tabindex="0" role="region" aria-label="Code: capping retained WAL"><code><span class="tok-k">alter</span> <span class="tok-k">system</span> <span class="tok-k">set</span> max_slot_wal_keep_size = <span class="tok-s">&#x27;50GB&#x27;</span>;
+<span class="tok-k">select</span> pg_reload_conf();</code></pre></figure>
+          <p>Past the cap, at checkpoint time, Postgres invalidates the slot instead of keeping the WAL. <code>wal_status</code> becomes <code>lost</code>, that slot stops being the thing filling the disk, and the consumer usually has to resync from scratch. Total <code>pg_wal</code> can still exceed the cap, through <code>max_wal_size</code>, <code>wal_keep_size</code>, unarchived WAL, and writes between checkpoints, so the cap needs headroom around it. That is a real cost. It is also a much smaller cost than a primary that cannot write WAL.</p>
+          <p>Pick the number from your disk, not from a blog post. It should be comfortably larger than what a healthy consumer lags during a deploy or a brief outage, and comfortably smaller than the free space you are willing to burn while nobody is watching. If your WAL volume fills in a day at peak write rate, a cap measured in weeks of WAL is decoration.</p>
+          <p>While the cap is set, <code>safe_wal_size</code> in <code>pg_replication_slots</code> tells you how many more bytes can be written before a slot is in danger of being lost. It is <code>null</code> when the cap is <code>-1</code>, and also when the slot is already lost, so alert on the transition and not just the value. Alert on <code>safe_wal_size</code> shrinking, on <code>wal_status</code> leaving <code>reserved</code>, and on any slot staying inactive. Retained WAL alone is a lagging indicator. By the time it is huge, the incident has been running for a while.</p>
+          <p>Do not confuse the cap with <code>wal_keep_size</code>. That setting keeps a floor of extra WAL around for standbys that do not use slots. It guarantees nothing to any particular consumer. Slots are the guarantee; the cap limits it.</p>
+          <h2>Failover makes slots someone else&#x27;s problem too</h2>
+          <p>Logical slots on the primary used to stay there. Fail over, and the new primary had no copy of the slot, so subscribers and CDC tools had to resnapshot. Postgres 17 added failover slots to fix this. Create the logical slot with <code>failover = true</code>. On the standby, set <code>sync_replication_slots = on</code> and <code>hot_standby_feedback = on</code>, give it a physical slot through <code>primary_slot_name</code>, and make sure <code>primary_conninfo</code> carries a valid <code>dbname</code>, without which synchronization does not work. On the primary, listing that physical slot in <code>synchronized_standby_slots</code> is strongly recommended, so logical consumers do not run ahead of what the standby has. A background worker on the standby keeps its copy of the slot in sync. After promotion, the consumer can resume from the new primary if the synced slot is persistent and had reached <code>synced = true</code> before the failover, though the synced position can lag and redeliver some changes.</p>
+          <p>Now there are slots on the standby too, synced copies that sit inactive by design. Inactive is normal there, which makes monitoring slightly harder and ownership more important. Every slot in the cluster should have a named owner, a purpose, and a decommissioning step that drops it. Slots created by hand during an incident are the ones that eat disks later.</p>
+          <h2>The honest summary</h2>
+          <p>A replication slot is Postgres keeping a promise: your place in the stream is saved, and the WAL you still need will be here when you return.</p>
+          <p>The promise has no expiry date by default. So give it one. Know which slots exist and who owns them. Alert on inactive slots and shrinking <code>safe_wal_size</code>, not just on disk percentage. Set <code>max_slot_wal_keep_size</code> so a dead consumer loses its place instead of taking the primary with it.</p>
+          <p>Slots are the right tool. Just remember that each one is a durable claim on your disk, and claims do not expire on their own.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>
