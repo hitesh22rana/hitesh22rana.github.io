@@ -141,7 +141,7 @@ function escapeText(value) {
 }
 
 function escapeMarkdownTitle(value) {
-  return value.replace(/([\\`*_\[\]<>])/g, '\\$1');
+  return value.replace(/([\\`*_\[\]<>&~])/g, '\\$1');
 }
 
 function jsonString(value) {
