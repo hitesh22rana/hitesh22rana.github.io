@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nfRLzfq9s2U3QvIClOJPXDar2VXKefbtZApuGku4dYs='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Exactly-once is a composition, not a feature | Hitesh Rana">
+    <meta property="og:description" content="Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Exactly-once is a composition, not a feature | Hitesh Rana">
+    <meta name="twitter:description" content="Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="../../theme.js"></script>
+    <script src="../../gsap.min.js" defer></script>
+    <script src="../../motion.js" defer></script>
+    <meta property="article:published_time" content="2026-12-26">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Exactly-once is a composition, not a feature",
+  "description": "Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.",
+  "datePublished": "2026-12-26",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/"
+}</script>
+    <title>Exactly-once is a composition, not a feature | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2026-12-26">26 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
+          <h1>Exactly-once is a composition, not a feature</h1>
+          <p class="lede">Delivery can repeat. The trick is making the effect happen once anyway, inside a boundary you can name.</p>
+
+          <p>Exactly-once is the most useful lie in distributed systems.</p>
+          <p>Useful, because systems that claim it usually do work. A lie, because the thing people picture, a message crossing an unreliable network once and only once, is not the thing being guaranteed. What is guaranteed is narrower, more conditional, and assembled from parts. Once you see the parts, the claim is checkable.</p>
+          <p>I have built enough retry paths to be suspicious of any sentence with "exactly" in it. Retries are where duplicates are born.</p>
+          <h2>The acknowledgement is the problem</h2>
+          <p>Send a message. The receiver processes it and sends back an acknowledgement. The acknowledgement gets lost.</p>
+          <p>Now what? You do not know whether the work happened. Retry, and it might happen twice. Do not retry, and it might have happened zero times. There is no third option hiding in a better timeout.</p>
+          <p>This is the Two Generals problem in work clothes: over a channel that can lose messages, no finite exchange gives both sides certainty that the other side knows. Acknowledging the acknowledgement just moves the uncertainty one message later. It never removes it.</p>
+          <p>That sounds academic until you map it onto ordinary code. A producer writes to Kafka and the response is lost. A consumer commits to Postgres and crashes before committing its offset. A worker finishes a job and dies before recording that it finished. In every case, someone has to choose between risking a duplicate and risking a loss.</p>
+          <p>At-most-once chooses loss. Send once, never retry, accept that some messages vanish. At-least-once chooses duplicates. Retry until acknowledged, accept that some messages arrive more than once.</p>
+          <p>Exactly-once delivery, in the strict sense, would refuse both choices. The network does not offer that refusal.</p>
+          <p>So real systems change the question. They stop asking how to deliver once and start asking how to make the effect happen once, even when delivery repeats. That is a composition:</p>
+          <figure class="code"><figcaption>the composition</figcaption><pre tabindex="0" role="region" aria-label="Code: the composition"><code>at-least-once delivery
++ idempotent processing
++ atomic recording of progress
+= effectively-once effects</code></pre></figure>
+          <p>Every exactly-once claim worth trusting can be taken apart into those pieces, plus a boundary that says where they stop applying.</p>
+          <figure class="diagram" tabindex="0" data-motion="ack" aria-label="Scrollable diagram: a lost acknowledgement causes a retry, and the recorded id makes the duplicate harmless">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">The lost acknowledgement</title>
+<desc id="d1d">The sender sends work with id 42, the receiver does the work and records the id, but the acknowledgement is lost. The sender retries, the receiver recognises id 42 and skips the duplicate, so the effect happens once.</desc>
+<g class="svg-box ack-step"><rect x="8" y="24" width="176" height="44" rx="8"/><text x="96" y="51" text-anchor="middle">sender sends id 42</text></g>
+<g class="svg-box ack-step"><rect x="8" y="104" width="176" height="44" rx="8"/><text x="96" y="131" text-anchor="middle">receiver does the work</text></g>
+<g class="svg-box svg-dim ack-step"><rect x="8" y="184" width="176" height="44" rx="8"/><text x="96" y="211" text-anchor="middle">sender retries id 42</text></g>
+<path class="svg-line svg-accent-line ack-line ack-line-a" d="M184 46 C 290 46, 350 52, 448 58"/>
+<path class="svg-line svg-dashed ack-line ack-line-b" d="M184 126 C 290 126, 350 128, 448 130"/>
+<path class="svg-line ack-line ack-line-c" d="M184 206 C 290 206, 350 204, 448 202"/>
+<path class="svg-arrow ack-arrow ack-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow ack-arrow ack-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label svg-accent-text ack-label ack-label-a" x="262" y="38">do the work (id 42)</text>
+<text class="svg-label svg-accent-text ack-label ack-label-b" x="292" y="118">ack lost</text>
+<text class="svg-label ack-label ack-label-c" x="252" y="196">duplicate recognised</text>
+<g class="svg-table">
+<rect x="452" y="16" width="220" height="220" rx="10"/>
+<path d="M452 52h220M452 124h220M452 196h220"/>
+<text class="svg-table-head" x="470" y="40">receiver</text>
+<text x="470" y="84">id 42</text><text class="ack-status ack-status-a" x="652" y="84" text-anchor="end">received</text>
+<text x="470" y="156">effect</text><text class="svg-accent-text ack-status ack-status-b" x="652" y="156" text-anchor="end">applied + recorded</text>
+<text class="svg-muted-text" x="470" y="222">retry</text><text class="svg-muted-text ack-status ack-status-c" x="652" y="222" text-anchor="end">skipped</text>
+</g>
+</svg>
+<figcaption>The lost ack is not an edge case. It is the normal reason duplicates exist, and the recorded id is what makes the retry harmless.</figcaption>
+</figure>
+          <h2>Idempotency absorbs the duplicates</h2>
+          <p>An operation is idempotent when doing it twice has the same effect as doing it once. Setting a status to <code>paid</code> is naturally idempotent. Incrementing a counter is not. Sending an email is not, unless the mail provider deduplicates for you.</p>
+          <p>For the operations that are not naturally idempotent, you add a memory. The consumer records which messages it has already processed, in the same transaction as the work itself:</p>
+          <figure class="code"><figcaption>dedup that commits with the work</figcaption><pre tabindex="0" role="region" aria-label="Code: dedup that commits with the work"><code><span class="tok-c">-- processed_messages.message_id has a unique constraint</span>
+<span class="tok-k">with</span> claimed <span class="tok-k">as</span> (
+  <span class="tok-k">insert into</span> processed_messages (message_id)
+  <span class="tok-k">values</span> ($1)
+  <span class="tok-k">on conflict</span> (message_id) <span class="tok-k">do nothing</span>
+  <span class="tok-k">returning</span> message_id
+)
+<span class="tok-k">update</span> accounts
+<span class="tok-k">set</span> balance = balance + $2
+<span class="tok-k">where</span> id = $3
+  <span class="tok-k">and exists</span> (<span class="tok-k">select</span> 1 <span class="tok-k">from</span> claimed);
+<span class="tok-c">-- a duplicate inserts nothing, so the update touches no rows</span></code></pre></figure>
+          <p>The unique constraint is doing the real work here. Two copies of the same message racing each other cannot both insert the same <code>message_id</code>. One wins, the other finds out. And because the dedup record commits atomically with the balance change, there is no window where the money moved but the memory did not, or the other way round.</p>
+          <p>That atomicity is the whole trick, and it is also the limit. It works when the effect and the memory live in the same database. The moment the effect is an HTTP call to someone else's system, you are back to hoping they support idempotency keys, which is the same idea at the API layer: you send a stable key, they remember it, retries return the original result instead of repeating the work.</p>
+          <p>A few details decide whether this holds up:</p>
+          <ul class="post-list"><li>The key has to identify the logical operation, not the attempt. A fresh UUID per retry deduplicates nothing.</li><li>The dedup record has to live at least as long as a duplicate can plausibly arrive. Delete it after a day and a replay after a week runs the work again.</li><li>Recording the key in a separate commit before the work and recording it with the work are different guarantees. Separate means a crash can mark work as done that never happened. With means the transaction decides both together.</li></ul>
+          <p>This is the same shape as the lease in <a href="../postgres-is-a-queue-until-it-isnt/">my Postgres queue post</a>. The claim can repeat. The fencing token and the state check are what stop the second run from overwriting the first. Delivery was never the guarantee; the check is.</p>
+          <h2>Kafka's exactly-once has a border</h2>
+          <p>Kafka is usually where this conversation gets heated, because Kafka genuinely offers exactly-once semantics and the documentation is careful about what that means. The trouble starts when the careful version gets repeated without its border.</p>
+          <p>Inside Kafka, the composition looks like this. The idempotent producer stamps each batch with a producer ID and a per-partition sequence number, so a retry after a lost acknowledgement is recognised by the broker and not appended twice. Transactions go further: a producer can write to several partitions and commit consumer offsets atomically, so a read-process-write cycle either becomes visible in full or not at all. Consumers reading with <code>read_committed</code> skip the aborted attempts. A stable <code>transactional.id</code> lets the broker fence off a zombie instance of the same producer that should have died but did not.</p>
+          <p>That is real, and for a pipeline that reads from Kafka and writes back to Kafka, it delivers what it says.</p>
+          <p>The guarantee covers Kafka partitions in one cluster. It does not cover the Postgres row your consumer updated, the email it sent, or the second cluster you replicated to. The idempotent producer also has a session-shaped limit: restart the producer and it gets a new identity, so the broker cannot tell that a record from the new session replays one from the old. Transactions and fencing close some of that gap: incomplete transactions abort, zombie producers get fenced, and a read-process-write cycle can commit its output and offsets together. They still cannot deduplicate an application-level resend of a record that already committed. Inside the border, the composition is complete. The border is the point.</p>
+          <p>Step outside it and you are composing again, which is fine as long as you know that you are.</p>
+          <figure class="diagram" tabindex="0" data-motion="boundary" aria-label="Scrollable diagram: at-least-once delivery, idempotent processing and atomic progress inside one boundary">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">The composition inside its boundary</title>
+<desc id="d2d">At-least-once delivery allows retries, idempotent processing gives a duplicate no second effect, and atomic progress records commit with the effect. Inside that boundary the effect happens once. Outside it, side effects need their own dedup.</desc>
+<g class="svg-box bound-step"><rect x="8" y="24" width="196" height="44" rx="8"/><text x="106" y="51" text-anchor="middle">at-least-once delivery</text></g>
+<g class="svg-box bound-step"><rect x="8" y="104" width="196" height="44" rx="8"/><text x="106" y="131" text-anchor="middle">idempotent processing</text></g>
+<g class="svg-box bound-step"><rect x="8" y="184" width="196" height="44" rx="8"/><text x="106" y="211" text-anchor="middle">atomic progress record</text></g>
+<path class="svg-line bound-line bound-line-a" d="M204 46 C 300 46, 355 52, 448 58"/>
+<path class="svg-line svg-accent-line bound-line bound-line-b" d="M204 126 C 300 126, 355 128, 448 130"/>
+<path class="svg-line bound-line bound-line-c" d="M204 206 C 300 206, 355 204, 448 202"/>
+<path class="svg-arrow bound-arrow bound-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow bound-arrow bound-arrow-b" d="M440 124 L452 130 L440 136 z"/>
+<path class="svg-arrow bound-arrow bound-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label bound-label bound-label-a" x="272" y="38">retries allowed</text>
+<text class="svg-label svg-accent-text bound-label bound-label-b" x="242" y="118">duplicate has no effect</text>
+<text class="svg-label bound-label bound-label-c" x="244" y="196">progress commits together</text>
+<g class="svg-table">
+<rect x="452" y="16" width="220" height="220" rx="10"/>
+<path d="M452 52h220M452 124h220M452 196h220"/>
+<text class="svg-table-head" x="470" y="40">inside the boundary</text>
+<text x="470" y="84">duplicates</text><text class="bound-status bound-status-a" x="652" y="84" text-anchor="end">allowed</text>
+<text x="470" y="156">dedup memory</text><text class="bound-status bound-status-b" x="652" y="156" text-anchor="end">recorded</text>
+<text x="470" y="222">effect</text><text class="svg-accent-text bound-status bound-status-c" x="652" y="222" text-anchor="end">once</text>
+</g>
+</svg>
+<figcaption>The composition only holds inside a boundary. Outside it, an email or another database needs its own dedup.</figcaption>
+</figure>
+          <h2>The dual write is where compositions break</h2>
+          <p>A common way to break all of this is also the most natural code to write:</p>
+          <figure class="code"><figcaption>the dual write</figcaption><pre tabindex="0" role="region" aria-label="Code: the dual write"><code>update the order in Postgres
+publish OrderConfirmed to Kafka</code></pre></figure>
+          <p>Two systems, two commits, no shared transaction. Crash between them and the order is confirmed with no event. Publish first and crash, and downstream acts on an order that never committed. Retrying the whole thing can publish the event twice. Every ordering of those two lines has a failure mode, because the atomicity you need does not exist between the systems.</p>
+          <p>The transactional outbox pattern is the standard answer, and it is a composition move, not a new guarantee. Write the event into an outbox table in the same Postgres transaction as the order. Now the state change and the intention to publish commit together or not at all. A relay, polling or reading the WAL through CDC, publishes outbox rows to Kafka afterwards.</p>
+          <p>The relay delivers at-least-once. It can crash after publishing and before recording that it published, then publish again. So consumers still deduplicate on the event ID. The outbox did not eliminate duplicates. It eliminated the worse failure, the event that never existed or existed without the state. That trades silent divergence for duplicates, which consumers can deduplicate.</p>
+          <p>That trade is the pattern everywhere in this space. You rarely remove a failure. You move it somewhere cheaper.</p>
+          <h2>Fencing, for the worker that did not die</h2>
+          <p>There is one more piece, and it is the one people forget because it only matters when something is half-dead.</p>
+          <p>A worker claims a job, stalls, and its lease expires. Another worker claims the same job and finishes it. Then the first worker wakes up and tries to write its result. Idempotency keys do not help here, because these are two different attempts with, quite possibly, two different keys. What helps is a fencing token: a number that increases every time ownership changes, checked at write time. The stale worker presents an old token, the store has seen a newer one, and the write is rejected.</p>
+          <p><a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a>, the job scheduler I build on the side, leans on this shape in a few places. Commands carry idempotency keys, and a ledger records what has already been applied, so a retried command replays its original result instead of running twice. Scheduling is generation-fenced: when a workflow's schedule changes, the generation moves, and work stamped with an older generation cannot swallow or resurrect occurrences from the new one. Worker paths check ownership before they write, so a worker acting for the wrong owner produces zero effects rather than partial ones. Nowhere in it is there a setting called exactly-once. There is a ledger, a generation counter, and a set of checks, each covering one way a duplicate or a zombie could otherwise get through.</p>
+          <h2>What to ask when someone says exactly-once</h2>
+          <p>You do not need to win an argument about impossibility results. Two Generals sets the outer limit for delivery certainty, but the practical questions are smaller and more useful:</p>
+          <ul class="post-list"><li>Exactly once what: delivery, processing, or the visible effect?</li><li>Inside which boundary: one database, one Kafka cluster, one API?</li><li>What happens on retry after a lost acknowledgement, concretely, step by step?</li><li>Where is the dedup memory, how long does it live, and does it commit atomically with the effect?</li><li>What fences a stale worker or a zombie producer that wakes up late?</li><li>Which side effects sit outside the boundary, and who deduplicates those?</li></ul>
+          <p>A system that can answer those questions probably deserves its claim. A system that cannot is using exactly-once as a synonym for "we retry and hope".</p>
+          <h2>The honest summary</h2>
+          <p>Exactly-once delivery over an unreliable network is not a feature anyone can sell you. Effectively-once effects are achievable, and good systems achieve them, by composing at-least-once delivery with idempotent processing, atomic progress records, outboxes at system borders, and fencing for the workers that refuse to die on schedule.</p>
+          <p>When you hear the claim, ask for the composition.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>

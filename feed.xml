@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Exactly-once is a composition, not a feature</title>
+      <link>https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0530</pubDate>
+      <description>Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.</description>
+    </item>
+    <item>
       <title>Replication slots will eat your disk</title>
       <link>https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/</guid>

@@ -216,10 +216,10 @@
     claimIO.observe(claimFigure);
   }
 
-  // Replication-slot diagrams reuse the claim diagram vocabulary: steps,
-  // lines, labels and statuses appear in sequence, once, on screen. The
-  // markup ships finished, so no-JS, reduced-motion and print keep the
-  // complete diagram, and leaving the viewport restores it.
+  // Post diagrams reuse the claim diagram vocabulary: steps, lines, labels
+  // and statuses appear in sequence, once, on screen. The markup ships
+  // finished, so no-JS, reduced-motion and print keep the complete
+  // diagram, and leaving the viewport restores it.
   const animateDiagram = (figure, stepSel, lineSel, fadeSel) => {
     if (!figure) return;
     let done = false;
@@ -269,6 +269,10 @@
     '.stall-step', '.stall-line', '.stall-label, .stall-status, .stall-arrow');
   animateDiagram(document.querySelector('figure[data-motion="wal-status"]'),
     '.wal-step', '.wal-line', '.wal-arrow');
+  animateDiagram(document.querySelector('figure[data-motion="ack"]'),
+    '.ack-step', '.ack-line', '.ack-label, .ack-status, .ack-arrow');
+  animateDiagram(document.querySelector('figure[data-motion="boundary"]'),
+    '.bound-step', '.bound-line', '.bound-label, .bound-status, .bound-arrow');
 
   // Theme toggle bounce, timed with the circular reveal in theme.js.
   document.getElementById('theme-toggle')?.addEventListener('click', () => {

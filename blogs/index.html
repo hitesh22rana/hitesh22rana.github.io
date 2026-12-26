@@ -6,7 +6,7 @@
     <meta name="description" content="Notes on something I built, broke, or reviewed. No tutorials for their own sake.">
     <meta name="author" content="Hitesh Rana">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RAl7coQOxnL/+zH/Jx2TU+ZYM+ctE0Ugr//BuRkx5Bo='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HsFo7Prtl1pB5piwOoHUcqJuddQ1y9WV262h+XoD15Y='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <link rel="canonical" href="https://hitesh22rana.github.io/blogs/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Blogs | Hitesh Rana">
@@ -43,6 +43,7 @@
   "description": "Notes on something I built, broke, or reviewed. No tutorials for their own sake.",
   "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
   "blogPost": [
+    { "@type": "BlogPosting", "headline": "Exactly-once is a composition, not a feature", "url": "https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/", "datePublished": "2026-12-26" },
     { "@type": "BlogPosting", "headline": "Replication slots will eat your disk", "url": "https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/", "datePublished": "2026-12-25" },
     { "@type": "BlogPosting", "headline": "Postgres is a queue, until it isn't", "url": "https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/", "datePublished": "2026-12-23" }
   ]
@@ -73,6 +74,11 @@
             <p class="section-note">Notes on something I built, broke, or reviewed. No tutorials for their own sake.</p>
           </div>
           <ul class="blog-list">
+            <li>
+              <h2 class="blog-title"><a href="exactly-once-is-a-composition-not-a-feature/">Exactly-once is a composition, not a feature <span aria-hidden="true">↗</span></a></h2>
+              <p>Delivery can repeat. The trick is making the effect happen once anyway, inside a boundary you can name.</p>
+              <p class="post-meta"><time datetime="2026-12-26">26 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
+            </li>
             <li>
               <h2 class="blog-title"><a href="replication-slots-will-eat-your-disk/">Replication slots will eat your disk <span aria-hidden="true">↗</span></a></h2>
               <p>A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.</p>
