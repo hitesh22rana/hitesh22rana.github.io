@@ -6,6 +6,7 @@
     <description>Blog posts, projects and engineering updates from Hitesh Rana.</description>
     <language>en</language>
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <!-- posts:begin blog items generated from posts.json by generate-posts.mjs; hand-written items here are kept and sorted by date -->
     <item>
       <title>Exactly-once is a composition, not a feature</title>
       <link>https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</link>
@@ -62,5 +63,6 @@
       <pubDate>Sat, 31 Oct 2026 00:00:00 +0000</pubDate>
       <description>Follow this feed for future project and portfolio updates. Explore my current projects and work history on the website.</description>
     </item>
+    <!-- posts:end -->
   </channel>
 </rss>

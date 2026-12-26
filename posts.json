@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "exactly-once-is-a-composition-not-a-feature",
+    "title": "Exactly-once is a composition, not a feature",
+    "date": "2026-12-26",
+    "readMinutes": 7,
+    "summary": "Delivery can repeat. The trick is making the effect happen once anyway, inside a boundary you can name.",
+    "feedDescription": "Delivery can repeat, so well-built systems make the effect happen once instead. That takes idempotent processing and atomic progress records, inside a stated boundary.",
+    "llmsDescription": "Delivery can repeat. The trick is making the effect happen once anyway, inside a boundary you can name. Covers the lost acknowledgement, idempotent consumers with dedup records that commit with the work, the border around Kafka exactly-once, the dual write and transactional outbox, and fencing tokens for stale workers."
+  },
+  {
+    "slug": "replication-slots-will-eat-your-disk",
+    "title": "Replication slots will eat your disk",
+    "date": "2026-12-25",
+    "readMinutes": 6,
+    "summary": "A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it.",
+    "llmsDescription": "A replication slot is a promise to keep WAL for a consumer. If the consumer disappears, Postgres keeps the promise and your disk pays for it. Covers physical and logical slots, restart_lsn, orphaned consumers, vacuum holdback, pg_replication_slots, wal_status, max_slot_wal_keep_size, and failover slots."
+  },
+  {
+    "slug": "postgres-is-a-queue-until-it-isnt",
+    "title": "Postgres is a queue, until it isn't",
+    "date": "2026-12-23",
+    "readMinutes": 7,
+    "summary": "A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part.",
+    "llmsDescription": "A table, SKIP LOCKED and a lease go further than most teams expect. Knowing where they stop is the interesting part. Covers the SKIP LOCKED claim pattern with leases, a sweeper for expired leases, LISTEN/NOTIFY limits, advisory locks, vacuum and bloat, ordering and fan-out limits, and when Kafka earns its operational cost."
+  }
+]
