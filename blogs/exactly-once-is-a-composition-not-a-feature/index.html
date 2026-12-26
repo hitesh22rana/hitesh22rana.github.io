@@ -98,7 +98,6 @@
 <path class="svg-line svg-dashed ack-line ack-line-b" d="M184 126 C 290 126, 350 128, 448 130"/>
 <path class="svg-line ack-line ack-line-c" d="M184 206 C 290 206, 350 204, 448 202"/>
 <path class="svg-arrow ack-arrow ack-arrow-a" d="M440 52 L452 58 L440 64 z"/>
-<path class="svg-arrow ack-arrow ack-arrow-b" d="M440 124 L452 130 L440 136 z"/>
 <path class="svg-arrow ack-arrow ack-arrow-c" d="M440 196 L452 202 L440 208 z"/>
 <text class="svg-label svg-accent-text ack-label ack-label-a" x="262" y="38">do the work (id 42)</text>
 <text class="svg-label svg-accent-text ack-label ack-label-b" x="292" y="118">ack lost</text>
@@ -132,7 +131,7 @@
           <p>The unique constraint is doing the real work here. Two copies of the same message racing each other cannot both insert the same <code>message_id</code>. One wins, the other finds out. And because the dedup record commits atomically with the balance change, there is no window where the money moved but the memory did not, or the other way round.</p>
           <p>That atomicity is the whole trick, and it is also the limit. It works when the effect and the memory live in the same database. The moment the effect is an HTTP call to someone else's system, you are back to hoping they support idempotency keys, which is the same idea at the API layer: you send a stable key, they remember it, retries return the original result instead of repeating the work.</p>
           <p>A few details decide whether this holds up:</p>
-          <ul class="post-list"><li>The key has to identify the logical operation, not the attempt. A fresh UUID per retry deduplicates nothing.</li><li>The dedup record has to live at least as long as a duplicate can plausibly arrive. Delete it after a day and a replay after a week runs the work again.</li><li>Recording the key before the work and recording it with the work are different guarantees. Before means a crash can mark work as done that never happened. With means the transaction decides both together.</li></ul>
+          <ul class="post-list"><li>The key has to identify the logical operation, not the attempt. A fresh UUID per retry deduplicates nothing.</li><li>The dedup record has to live at least as long as a duplicate can plausibly arrive. Delete it after a day and a replay after a week runs the work again.</li><li>Recording the key in a separate commit before the work and recording it with the work are different guarantees. Separate means a crash can mark work as done that never happened. With means the transaction decides both together.</li></ul>
           <p>This is the same shape as the lease in <a href="../postgres-is-a-queue-until-it-isnt/">my Postgres queue post</a>. The claim can repeat. The fencing token and the state check are what stop the second run from overwriting the first. Delivery was never the guarantee; the check is.</p>
           <h2>Kafka's exactly-once has a border</h2>
           <p>Kafka is usually where this conversation gets heated, because Kafka genuinely offers exactly-once semantics and the documentation is careful about what that means. The trouble starts when the careful version gets repeated without its border.</p>
@@ -161,8 +160,8 @@
 <path d="M452 52h220M452 124h220M452 196h220"/>
 <text class="svg-table-head" x="470" y="40">inside the boundary</text>
 <text x="470" y="84">duplicates</text><text class="bound-status bound-status-a" x="652" y="84" text-anchor="end">allowed</text>
-<text x="470" y="156">effect</text><text class="svg-accent-text bound-status bound-status-b" x="652" y="156" text-anchor="end">once</text>
-<text x="470" y="222">dedup memory</text><text class="bound-status bound-status-c" x="652" y="222" text-anchor="end">atomic</text>
+<text x="470" y="156">dedup memory</text><text class="bound-status bound-status-b" x="652" y="156" text-anchor="end">recorded</text>
+<text x="470" y="222">effect</text><text class="svg-accent-text bound-status bound-status-c" x="652" y="222" text-anchor="end">once</text>
 </g>
 </svg>
 <figcaption>The composition only holds inside a boundary. Outside it, an email or another database needs its own dedup.</figcaption>
