@@ -8,6 +8,13 @@
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <!-- posts:begin blog items generated from posts.json by generate-posts.mjs; hand-written items here are kept and sorted by date -->
     <item>
+      <title>Length is a unit, not a number</title>
+      <link>https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0530</pubDate>
+      <description>How long is a string? Bytes, code units, code points and graphemes give different answers, and they only agree on plain ASCII. Length needs a unit.</description>
+    </item>
+    <item>
       <title>Exactly-once is a composition, not a feature</title>
       <link>https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</guid>

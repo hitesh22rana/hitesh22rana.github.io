@@ -6,7 +6,7 @@
     <meta name="description" content="Notes on something I built, broke, or reviewed. No tutorials for their own sake.">
     <meta name="author" content="Hitesh Rana">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HsFo7Prtl1pB5piwOoHUcqJuddQ1y9WV262h+XoD15Y='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5/87Xer2ooY1/lapTSPRUu9q/LmTUDCLHfVdnK6IFRQ='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <link rel="canonical" href="https://hitesh22rana.github.io/blogs/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Blogs | Hitesh Rana">
@@ -43,6 +43,7 @@
   "description": "Notes on something I built, broke, or reviewed. No tutorials for their own sake.",
   "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
   "blogPost": [
+    { "@type": "BlogPosting", "headline": "Length is a unit, not a number", "url": "https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/", "datePublished": "2026-12-27" },
     { "@type": "BlogPosting", "headline": "Exactly-once is a composition, not a feature", "url": "https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/", "datePublished": "2026-12-26" },
     { "@type": "BlogPosting", "headline": "Replication slots will eat your disk", "url": "https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/", "datePublished": "2026-12-25" },
     { "@type": "BlogPosting", "headline": "Postgres is a queue, until it isn't", "url": "https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/", "datePublished": "2026-12-23" }
@@ -75,6 +76,11 @@
           </div>
           <ul class="blog-list">
             <!-- posts:begin generated from posts.json by generate-posts.mjs, do not edit by hand -->
+            <li>
+              <h2 class="blog-title"><a href="length-is-a-unit-not-a-number/">Length is a unit, not a number <span aria-hidden="true">↗</span></a></h2>
+              <p>How long is a string? Bytes, code points and graphemes give different answers, and they only agree on plain ASCII.</p>
+              <p class="post-meta"><time datetime="2026-12-27">27 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>6 min read</span></p>
+            </li>
             <li>
               <h2 class="blog-title"><a href="exactly-once-is-a-composition-not-a-feature/">Exactly-once is a composition, not a feature <span aria-hidden="true">↗</span></a></h2>
               <p>Delivery can repeat. The trick is making the effect happen once anyway, inside a boundary you can name.</p>

@@ -1,5 +1,14 @@
 [
   {
+    "slug": "length-is-a-unit-not-a-number",
+    "title": "Length is a unit, not a number",
+    "date": "2026-12-27",
+    "readMinutes": 6,
+    "summary": "How long is a string? Bytes, code points and graphemes give different answers, and they only agree on plain ASCII.",
+    "feedDescription": "How long is a string? Bytes, code units, code points and graphemes give different answers, and they only agree on plain ASCII. Length needs a unit.",
+    "llmsDescription": "How long is a string? Bytes, code points and graphemes give different answers, and they only agree on plain ASCII. Covers why Go, JavaScript, Python and Swift count the family emoji differently, why a byte-counted name limit gives different allowances by script, and why cutting text is worse than counting it wrong."
+  },
+  {
     "slug": "exactly-once-is-a-composition-not-a-feature",
     "title": "Exactly-once is a composition, not a feature",
     "date": "2026-12-26",
