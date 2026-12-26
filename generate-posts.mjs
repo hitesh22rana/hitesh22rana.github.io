@@ -259,12 +259,12 @@ function parseFeedItem(item) {
   const fields = new Map();
   let rest = item.slice('    <item>\n'.length, -'    </item>\n'.length);
   while (rest !== '') {
-    const match = /^      <(title|link|guid|pubDate|description)(?: isPermaLink="(?:true|false)")?>([^<]*)<\/\1>\n/.exec(rest);
-    if (!match || (match[0].includes('isPermaLink') && match[1] !== 'guid')) {
+    const match = /^      <(title|link|guid|pubDate|description)( isPermaLink="(?:true|false)")?>([^<]*)<\/\1>\n/.exec(rest);
+    if (!match || (match[2] !== undefined && match[1] !== 'guid')) {
       fail(`${file}: items between the posts markers must be title, link, guid, pubDate and description text elements indented by 6 spaces`);
     }
     if (fields.has(match[1])) fail(`${file}: item between the posts markers has two <${match[1]}> elements`);
-    fields.set(match[1], decodeXmlText(match[2], file));
+    fields.set(match[1], decodeXmlText(match[3], file));
     rest = rest.slice(match[0].length);
   }
   for (const field of ['title', 'link', 'guid', 'pubDate', 'description']) {
