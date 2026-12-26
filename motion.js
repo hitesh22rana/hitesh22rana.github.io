@@ -17,50 +17,35 @@
     updateProgress();
   }
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !('IntersectionObserver' in window)) {
+    delete document.documentElement.dataset.reveal;
+    return;
+  }
 
-  // Split a heading into masked words (screen readers keep the intact text).
-  const splitWords = (el) => {
-    const label = el.textContent.trim();
-    const accent = el.querySelector('.accent')?.textContent || '';
-    el.setAttribute('aria-label', label);
-    el.innerHTML = label.split(' ').map((word, i, words) => {
-      const html = accent && i === words.length - 1 && word.endsWith(accent)
-        ? `${word.slice(0, -accent.length)}<span class="accent">${accent}</span>` : word;
-      return `<span class="w" aria-hidden="true"><span class="wi">${html}</span></span>`;
-    }).join(' ');
-    return el.querySelectorAll('.wi');
-  };
-  const nameEl = document.getElementById('name');
-  if (nameEl) splitWords(nameEl);
-
-  // The one reveal vocabulary: words rise through masks, blocks rise and fade, icons pop.
-  const RISE = { y: 28, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, force3D: true, clearProps: 'all' };
-  const WORD = { yPercent: 115, rotation: 5, duration: 0.85, ease: 'expo.out', stagger: 0.06, force3D: true };
-  const POP = { y: 14, scale: 0.6, opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.07, force3D: true, clearProps: 'all' };
-
-  // Hero entrance, once on load, tightly overlapped so it lands with the rest.
-  const hero = gsap.timeline();
-  hero.from('header', { y: -18, opacity: 0, duration: 0.6, ease: 'expo.out', clearProps: 'all' });
-  if (nameEl) hero.from('#name .wi', { ...WORD }, 0.1);
-  if (document.querySelector('.intro p')) hero.from('.intro p', { ...RISE, stagger: 0.1 }, 0.45);
-  if (document.querySelector('.intro .social-links li')) hero.from('.intro .social-links li', { ...POP }, 0.85);
-
-  // Post pages get the same entrance as the home hero: meta rises, the
-  // title words come up through their masks, then the lede and opening
-  // paragraphs rise in sequence. Later sections keep the scroll reveals.
-  const post = document.querySelector('.post');
-  if (post) {
-    const title = post.querySelector('h1');
-    if (title) splitWords(title);
-    const opening = [];
-    for (const el of post.children) {
-      if (el.tagName === 'H2') break;
-      if (el.classList.contains('lede') || (el.tagName === 'P' && !el.classList.contains('post-meta'))) opening.push(el);
-    }
-    if (post.querySelector('.post-meta')) hero.from('.post-meta', { ...RISE }, 0.05);
-    if (title) hero.from('.post h1 .wi', { ...WORD }, 0.15);
-    if (opening.length) hero.from(opening, { ...RISE, stagger: 0.1 }, 0.5);
+  // One reveal for every page: the same fade, in document order, whether
+  // an element is on screen at load or arrives on scroll. Headings, text,
+  // lists, cards, icons and the footer all use it, so the page flows as
+  // one motion instead of several competing ones.
+  // Fade only, no translate: a rise starts every element shifted down, so
+  // a reload reads as the content shifting and scrolling on its own, and
+  // transformed text rasterises unevenly mid-animation (the jitter).
+  // Short on purpose too, a long ease tail reads as lag.
+  const REVEAL = { opacity: 0, duration: 0.28, ease: 'power2.out', clearProps: 'all' };
+  const revealTargets = [...document.querySelectorAll(
+    'header, .intro > h1, .intro > p, .intro .social-links, .section-heading, ' +
+    '.projects > li, .experience > li, .company, .open-source, .more-link, ' +
+    '.blog-list > li, .post > *, footer')];
+  // If theme.js's 2s failsafe already expired, or this is a reload,
+  // back/forward or hash landing (theme.js marks it "skip"), content is
+  // visible in place: hiding it now to replay the reveal would
+  // flash-hide-shift. Skip reveal hiding and observing; diagrams and
+  // spotlight below still run.
+  const revealExpired = ['expired', 'skip'].includes(document.documentElement.dataset.reveal);
+  if (!revealExpired) {
+    gsap.set(revealTargets, { opacity: 0 });
+    // Inline styles hold the hidden state now; drop the pre-paint CSS
+    // hiding theme.js set before first paint, no flash-hide-reveal.
+    document.documentElement.dataset.reveal = 'ready';
   }
 
   // Cursor spotlight in the hero (fine pointers only); fades in on first move.
@@ -78,54 +63,84 @@
     intro.addEventListener('pointerleave', () => gsap.to(spot, { opacity: 0, duration: 0.5 }));
   }
 
-  // Scroll reveals: one IntersectionObserver for everything. Visibility is
-  // geometric, so it fires at load, on scroll, on anchor jumps and at page
-  // bottom alike, unlike scroll-position triggers, which can be unreachable
-  // (footer at max scroll) or already passed (in-view headings on reload).
-  // Reduced-motion / no-JS never reach the hiding below, so content stays visible.
-  const play = (el, delay = 0) => {
-    if (el.dataset.revealed) return;
-    el.dataset.revealed = 'true';
-    if (el.dataset.reveal === 'word') {
-      gsap.fromTo(el.querySelectorAll('.wi'),
-        { yPercent: 115, rotation: 5 },
-        { ...WORD, yPercent: 0, rotation: 0, delay });
-    } else if (el.dataset.reveal === 'pop') {
-      gsap.fromTo(el,
-        { y: 14, scale: 0.6, opacity: 0 },
-        { ...POP, y: 0, scale: 1, opacity: 1, delay });
-    } else {
-      gsap.fromTo(el,
-        { y: 28, opacity: 0 },
-        { ...RISE, y: 0, opacity: 1, delay });
+  // Scroll reveals use the same REVEAL above. One IntersectionObserver for
+  // everything: visibility is geometric, so it fires at load, on scroll, on
+  // anchor jumps and at page bottom alike. Elements arriving together
+  // stagger in document order, capped so a long jump never queues a lag.
+  // Reduced-motion / no-JS never reach the hiding above, so content stays
+  // visible, and opacity (not autoAlpha) keeps below-fold targets in tab
+  // order: focusing anything inside one reveals it immediately.
+  // On a reload with restored scroll (or an anchor landing), the reader is
+  // already mid-page: content in view must appear in place at full opacity,
+  // not fade in, or the page feels like it blanked and scrolled on its own.
+  // Restoration can land after the first observer batch, so this is not
+  // first-batch only: until the reader actually scrolls, anything already
+  // in view at a restored position appears instantly. Their first wheel,
+  // touch or scroll key ends that, and later arrivals animate.
+  let readerScrolled = false;
+  const markReaderScrolled = () => { readerScrolled = true; };
+  // No once: a ctrl-wheel zoom must not consume the wheel listener, and
+  // BFCache re-arm needs both listeners still alive. Marking is idempotent.
+  addEventListener('wheel', (e) => { if (!e.ctrlKey) markReaderScrolled(); },
+    { passive: true });
+  addEventListener('touchmove', markReaderScrolled, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+      markReaderScrolled();
     }
+  }, { passive: true });
+  // A same-page anchor glide is reader-initiated too: without this, mouse
+  // and keyboard users get instant reveal at the destination, touch users
+  // get the animation. Observer callbacks are async, so click-time is
+  // early enough.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('a[href^="#"]:not(.skip-link)')) markReaderScrolled();
+  });
+  // Bound the instant window: scrollbar drags and other unlisted inputs
+  // fire none of the listeners above, so without this they would get
+  // instant reveal all session. Restoration landing over a second after
+  // load would animate, a much narrower window.
+  const expireInstant = () => setTimeout(markReaderScrolled, 1000);
+  if (document.readyState === 'complete') expireInstant();
+  else addEventListener('load', expireInstant, { once: true });
+  // BFCache return is another restored landing: re-arm instant reveal.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) { readerScrolled = false; expireInstant(); }
+  });
+  const play = (el, delay = 0, instant = false) => {
+    // Instant before the revealed check: focus arriving mid-tween must
+    // still stop the fade, or the outline fades with it.
+    if (!instant && el.dataset.revealed) return;
+    if (instant) {
+      el.dataset.revealed = 'true';
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'all' });
+      return;
+    }
+    // Marked revealed on start, not on queue, so focus arriving during the
+    // stagger delay can overwrite the queued tween and reveal immediately.
+    gsap.fromTo(el, { opacity: 0 },
+      { ...REVEAL, opacity: 1, delay, overwrite: 'auto',
+        onStart: () => { el.dataset.revealed = 'true'; } });
   };
-
-  const targets = [];
-  document.querySelectorAll('.section-heading h2').forEach((heading) => {
-    heading.dataset.reveal = 'word';
-    gsap.set(splitWords(heading), { yPercent: 115, rotation: 5 });
-    targets.push(heading);
-  });
-  document.querySelectorAll('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer')
-    .forEach((el) => { el.dataset.reveal = 'rise'; targets.push(el); });
-  gsap.set('.projects > li, .experience > li, .company, .open-source, .more-link, .blog-list > li, .post > h2, .post > figure, footer', { y: 28, opacity: 0 });
-  document.querySelectorAll('footer .social-links li')
-    .forEach((el) => { el.dataset.reveal = 'pop'; targets.push(el); });
-  if (document.querySelector('footer .social-links li')) gsap.set('footer .social-links li', { y: 14, scale: 0.6, opacity: 0 });
-
-  // Entries arriving together (load, jumps) stagger in document order.
   const io = new IntersectionObserver((entries) => {
-    entries.filter((e) => e.isIntersecting)
+    const visible = entries.filter((e) => e.isIntersecting);
+    if (!visible.length) return;
+    // Sample scrollY here, not at script run: restoration may land after
+    // this script executes and after earlier observer callbacks.
+    const instant = !readerScrolled && scrollY > 4;
+    visible
       .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
-      .forEach((e, i) => { io.unobserve(e.target); play(e.target, i * 0.08); });
+      .forEach((e, i) => { io.unobserve(e.target); play(e.target, Math.min(i, 4) * 0.02, instant); });
   }, { threshold: 0 });
-  targets.forEach((el) => {
-    io.observe(el);
-    // Opacity (not autoAlpha) keeps below-fold targets in tab order; focusing
-    // anything inside one (or the target itself) reveals it immediately.
-    el.addEventListener('focusin', () => { io.unobserve(el); play(el); });
-  });
+  if (!revealExpired) {
+    revealTargets.forEach((el) => {
+      io.observe(el);
+      // Instant on focus: a fading target fades its focus outline too.
+      el.addEventListener('focusin', () => { io.unobserve(el); play(el, 0, true); });
+    });
+  }
 
   // Worker-lock diagram as a motion graphic: each claim draws in sequence,
   // A locks row 1, B skips to row 2, C finds row 3 leased. The markup ships
