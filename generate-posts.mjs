@@ -14,16 +14,21 @@
 //
 // In feed.xml the markers wrap all items, because blog and hand-written
 // items interleave by date. Hand-written items between the markers are kept
-// verbatim and re-sorted by pubDate; an item whose link is a /blogs/<slug>/
-// URL counts as a blog item and is regenerated. Add new hand-written feed
-// items between the markers too, indented like the existing ones.
+// verbatim and re-sorted by pubDate; only an item whose link and GUID both
+// equal a generated post URL counts as a blog item and is regenerated, so a
+// hand-written announcement linking to a post is kept. Add new hand-written
+// feed items between the markers too, indented like the existing ones, with
+// a unique GUID and an RFC 822 pubDate.
 //
 // posts.json fields per post: slug, title, date (YYYY-MM-DD), readMinutes,
-// summary (the list lede), llmsDescription (the longer llms-full.txt line),
-// and optional feedDescription (defaults to summary).
+// summary (the list lede), llmsDescription (the longer llms-full.txt line,
+// Markdown by design and emitted as written), and optional feedDescription
+// (defaults to summary). The post page must exist and its title, date and
+// read time must match posts.json, and every blogs/<slug>/ page must have
+// an entry, so the lists can never point at a missing or drifted page.
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -68,6 +73,9 @@ function loadPosts() {
       if (value.includes('posts:begin') || value.includes('posts:end')) {
         fail(`${where}: "${field}" contains a generator marker`);
       }
+      if (!value.isWellFormed() || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(value)) {
+        fail(`${where}: "${field}" contains characters that are invalid in XML`);
+      }
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) {
       fail(`${where}: slug "${post.slug}" must be lowercase words joined by single hyphens`);
@@ -78,9 +86,29 @@ function loadPosts() {
     if (!Number.isInteger(post.readMinutes) || post.readMinutes < 1 || post.readMinutes > 999) {
       fail(`${where}: "readMinutes" must be an integer between 1 and 999`);
     }
-    if (!existsSync(join(root, 'blogs', post.slug, 'index.html'))) {
-      console.error(`generate-posts: warning: blogs/${post.slug}/index.html does not exist yet`);
+    const pagePath = join(root, 'blogs', post.slug, 'index.html');
+    if (!existsSync(pagePath)) {
+      fail(`${where}: blogs/${post.slug}/index.html does not exist, write the post page first`);
     }
+    const page = readFileSync(pagePath, 'utf8');
+    const expected = [
+      `<title>${escapeText(post.title)} | Hitesh Rana</title>`,
+      `<meta property="article:published_time" content="${post.date}">`,
+      `"datePublished": "${post.date}"`,
+      `<time datetime="${post.date}">${metaDate(post)}</time>`,
+      `<span>${post.readMinutes} min read</span>`,
+    ];
+    for (const fragment of expected) {
+      if (!page.includes(fragment)) {
+        fail(`${where}: blogs/${post.slug}/index.html does not match posts.json, missing ${fragment}`);
+      }
+    }
+  }
+  const pageSlugs = readdirSync(join(root, 'blogs'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(root, 'blogs', entry.name, 'index.html')))
+    .map((entry) => entry.name);
+  for (const slug of pageSlugs) {
+    if (!slugs.has(slug)) fail(`blogs/${slug}/index.html has no posts.json entry`);
   }
   return posts;
 }
@@ -89,6 +117,7 @@ function parseDate(date, where = 'date') {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) fail(`${where}: date "${date}" must be YYYY-MM-DD`);
   const [, year, month, day] = match.map(Number);
+  if (year < 1000) fail(`${where}: date "${date}" year must be 1000 or later`);
   const utc = new Date(Date.UTC(2000, month - 1, day));
   utc.setUTCFullYear(year); // Date.UTC alone maps years 0-99 onto 1900-1999
   if (utc.getUTCFullYear() !== year || utc.getUTCMonth() !== month - 1 || utc.getUTCDate() !== day) {
@@ -112,7 +141,7 @@ function escapeText(value) {
 }
 
 function escapeMarkdownTitle(value) {
-  return value.replace(/\\/g, '\\\\').replace(/\[/g, '\\[').replace(/\]/g, '\\]');
+  return value.replace(/([\\`*_\[\]<>])/g, '\\$1');
 }
 
 function jsonString(value) {
@@ -172,8 +201,9 @@ function feedBlogItem(post) {
 }
 
 function feedItems(posts, currentRegion) {
-  const blogLink = new RegExp(`<link>${SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/blogs/[a-z0-9]+(?:-[a-z0-9]+)*/</link>`);
+  const generatedUrls = new Set(posts.map(postUrl));
   const kept = [];
+  const guids = new Set();
   let rest = currentRegion;
   while (rest.trim() !== '') {
     const match = /^    <item>\n[\s\S]*?\n    <\/item>\n/.exec(rest);
@@ -182,12 +212,19 @@ function feedItems(posts, currentRegion) {
     }
     const [item] = match;
     rest = rest.slice(item.length);
-    if (blogLink.test(item)) continue; // regenerated below from posts.json
-    const pubDate = /<pubDate>([^<]+)<\/pubDate>/.exec(item);
-    const instant = pubDate ? Date.parse(pubDate[1]) : NaN;
+    const link = /<link>([^<]+)<\/link>/.exec(item)?.[1];
+    const guid = /<guid[^>]*>([^<]+)<\/guid>/.exec(item)?.[1];
+    if (link !== undefined && link === guid && generatedUrls.has(link)) continue;
+    const pubDate = /<pubDate>([^<]+)<\/pubDate>/.exec(item)?.[1];
+    const rfc822 = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} (?:[+-]\d{4}|GMT|UT)$/;
+    const instant = pubDate !== undefined && rfc822.test(pubDate) ? Date.parse(pubDate) : NaN;
     if (Number.isNaN(instant)) {
-      fail('feed.xml: hand-written item between the posts markers has no parseable <pubDate>');
+      fail('feed.xml: hand-written item between the posts markers needs an RFC 822 <pubDate>');
     }
+    if (guid === undefined || guids.has(guid) || generatedUrls.has(guid)) {
+      fail('feed.xml: hand-written item between the posts markers needs a unique <guid>');
+    }
+    guids.add(guid);
     kept.push({ instant, text: item.slice(0, -1) });
   }
   const generated = posts.map((post) => ({ instant: feedInstant(post), text: feedBlogItem(post) }));
@@ -232,13 +269,14 @@ function replaceRegion(content, file, indent, body, note = BEGIN_NOTE) {
 // repeat the closing anchor, and the first one after the opening is the end
 // of the generated array (generated lines are single-line and indented).
 function replaceBetween(content, file, before, after, body, exactOnce = true) {
+  if (content.includes('\r')) fail(`${file}: CRLF line endings, convert the file to LF`);
   const start = content.indexOf(before);
   if (start === -1 || (exactOnce && content.indexOf(before, start + 1) !== -1)) {
     fail(`${file}: expected ${exactOnce ? 'exactly one' : 'a'} "${before.trim()}" marker`);
   }
   const bodyStart = start + before.length;
   const end = content.indexOf(after, bodyStart);
-  if (end === -1 || (exactOnce && content.indexOf(after, end + 1) !== -1)) {
+  if (end === -1 || (exactOnce && (content.indexOf(after) !== end || content.indexOf(after, end + 1) !== -1))) {
     fail(`${file}: expected ${exactOnce ? 'exactly one' : 'a'} "${after.trim()}" marker after the begin marker`);
   }
   return { content: content.slice(0, bodyStart) + body + content.slice(end), region: content.slice(bodyStart, end) };
@@ -261,6 +299,11 @@ function updateBlogsIndex(content, posts) {
   const updatedScriptBody = replaceBetween(
     script[1], file, '  "blogPost": [\n', '\n  ]', blogPostJsonLd(posts), false,
   ).content;
+  try {
+    JSON.parse(updatedScriptBody);
+  } catch (error) {
+    fail(`${file}: generated JSON-LD does not parse: ${error.message}`);
+  }
   next = next.slice(0, script.index)
     + `<script type="application/ld+json">${updatedScriptBody}</script>`
     + next.slice(script.index + script[0].length);
