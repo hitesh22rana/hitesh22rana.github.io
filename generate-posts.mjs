@@ -200,6 +200,36 @@ function feedBlogItem(post) {
   ].join('\n');
 }
 
+// Strict RFC 822 date for hand-written feed items. Date.parse alone rolls
+// invalid dates over (30 Feb becomes 2 Mar) and accepts other formats.
+function parseFeedDate(value) {
+  const match = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) ([+-]\d{4}|GMT|UT)$/.exec(value);
+  if (!match) return NaN;
+  const [, weekdayName, dayText, monthName, yearText, hourText, minuteText, secondText, zone] = match;
+  const year = Number(yearText);
+  const month = MONTHS.indexOf(monthName) + 1;
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText);
+  if (year < 1000 || hour > 23 || minute > 59 || second > 59) return NaN;
+  let parsed;
+  try {
+    parsed = parseDate(`${yearText}-${String(month).padStart(2, '0')}-${dayText}`);
+  } catch {
+    return NaN;
+  }
+  if (WEEKDAYS[parsed.weekday] !== weekdayName) return NaN;
+  let offsetMinutes = 0;
+  if (zone !== 'GMT' && zone !== 'UT') {
+    const offsetHour = Number(zone.slice(1, 3));
+    const offsetMinute = Number(zone.slice(3, 5));
+    if (offsetHour > 14 || offsetMinute > 59) return NaN;
+    offsetMinutes = (zone[0] === '-' ? -1 : 1) * (offsetHour * 60 + offsetMinute);
+  }
+  return Date.UTC(year, month - 1, day, hour, minute, second) - offsetMinutes * 60 * 1000;
+}
+
 function feedItems(posts, currentRegion) {
   const generatedUrls = new Set(posts.map(postUrl));
   const kept = [];
@@ -220,10 +250,14 @@ function feedItems(posts, currentRegion) {
     const blogUrl = new RegExp(`^${SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/blogs/[a-z0-9]+(?:-[a-z0-9]+)*/$`);
     if (link !== undefined && link === guid && blogUrl.test(link)) continue;
     const pubDate = /<pubDate>([^<]+)<\/pubDate>/.exec(item)?.[1];
-    const rfc822 = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} (?:[+-]\d{4}|GMT|UT)$/;
-    const instant = pubDate !== undefined && rfc822.test(pubDate) ? Date.parse(pubDate) : NaN;
+    const instant = pubDate !== undefined ? parseFeedDate(pubDate) : NaN;
     if (Number.isNaN(instant)) {
-      fail('feed.xml: hand-written item between the posts markers needs an RFC 822 <pubDate>');
+      fail('feed.xml: hand-written item between the posts markers needs a valid RFC 822 <pubDate>');
+    }
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(item)
+      || /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(item)
+      || item.includes(']]>')) {
+      fail('feed.xml: hand-written item between the posts markers contains invalid XML');
     }
     if (guid === undefined || guids.has(guid) || generatedUrls.has(guid)) {
       fail('feed.xml: hand-written item between the posts markers needs a unique <guid>');
