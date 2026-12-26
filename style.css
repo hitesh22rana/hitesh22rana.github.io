@@ -249,7 +249,7 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-dashed { stroke-dasharray: 5 5; }
 .svg-arrow { fill: var(--muted); stroke: none; }
 @media print {
-  :root, :root[data-theme] { color-scheme: light; --background: #fff; --text: #30302e; --strong: #20201e; --muted: #706f69; --border: #e2e0d9; --accent: #9a542e; --code-bg: #f3f1ea; --code-muted: #66655e; }
+  :root, :root[data-theme], :root:not([data-theme="light"]) { color-scheme: light; --background: #fff; --text: #30302e; --strong: #20201e; --muted: #706f69; --border: #e2e0d9; --accent: #9a542e; --code-bg: #f3f1ea; --code-muted: #66655e; }
   .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow, .ack-step, .ack-label, .ack-status, .ack-arrow, .bound-step, .bound-label, .bound-status, .bound-arrow { opacity: 1 !important; visibility: visible !important; }
   .claim-line, .stall-line, .wal-line, .ack-line, .bound-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
   .claim-line-c, .stall-line-c, .ack-line-b { stroke-dasharray: 5 5 !important; }
