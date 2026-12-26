@@ -15,7 +15,7 @@
 // In feed.xml the markers wrap all items, because blog and hand-written
 // items interleave by date. Hand-written items between the markers are kept
 // verbatim and re-sorted by pubDate; only an item whose link and GUID both
-// equal a generated post URL counts as a blog item and is regenerated, so a
+// equal a post URL counts as a blog item and is regenerated, so a
 // hand-written announcement linking to a post is kept. Add new hand-written
 // feed items between the markers too, indented like the existing ones, with
 // a unique GUID and an RFC 822 pubDate.
@@ -214,7 +214,11 @@ function feedItems(posts, currentRegion) {
     rest = rest.slice(item.length);
     const link = /<link>([^<]+)<\/link>/.exec(item)?.[1];
     const guid = /<guid[^>]*>([^<]+)<\/guid>/.exec(item)?.[1];
-    if (link !== undefined && link === guid && generatedUrls.has(link)) continue;
+    // Generated items have link and GUID both equal to the post URL. Match
+    // the URL shape, not just current posts, so removing or renaming a post
+    // also removes its old feed item instead of keeping it as hand-written.
+    const blogUrl = new RegExp(`^${SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/blogs/[a-z0-9]+(?:-[a-z0-9]+)*/$`);
+    if (link !== undefined && link === guid && blogUrl.test(link)) continue;
     const pubDate = /<pubDate>([^<]+)<\/pubDate>/.exec(item)?.[1];
     const rfc822 = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} (?:[+-]\d{4}|GMT|UT)$/;
     const instant = pubDate !== undefined && rfc822.test(pubDate) ? Date.parse(pubDate) : NaN;
