@@ -230,6 +230,51 @@ function parseFeedDate(value) {
   return Date.UTC(year, month - 1, day, hour, minute, second) - offsetMinutes * 60 * 1000;
 }
 
+function decodeXmlText(value, file) {
+  return value.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (whole, entity) => {
+    if (entity[0] !== '#') {
+      return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[entity];
+    }
+    const codePoint = entity[1] === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+    const valid = codePoint === 0x9 || codePoint === 0xa || codePoint === 0xd
+      || (codePoint >= 0x20 && codePoint <= 0xd7ff)
+      || (codePoint >= 0xe000 && codePoint <= 0xfffd)
+      || (codePoint >= 0x10000 && codePoint <= 0x10ffff);
+    if (!valid) fail(`${file}: character reference ${whole} is not valid XML`);
+    return String.fromCodePoint(codePoint);
+  });
+}
+
+// Hand-written feed items are kept verbatim, so restrict them to the simple
+// shape the site uses: one each of title, link, guid, pubDate, description,
+// text only, indented by 6 spaces. Anything else fails instead of emitting
+// malformed XML into the feed.
+function parseFeedItem(item) {
+  const file = 'feed.xml';
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(item)
+    || /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(item)
+    || item.includes(']]>')) {
+    fail(`${file}: item between the posts markers contains invalid XML`);
+  }
+  const fields = new Map();
+  let rest = item.slice('    <item>\n'.length, -'    </item>\n'.length);
+  while (rest !== '') {
+    const match = /^      <(title|link|guid|pubDate|description)(?: isPermaLink="(?:true|false)")?>([^<]*)<\/\1>\n/.exec(rest);
+    if (!match || (match[0].includes('isPermaLink') && match[1] !== 'guid')) {
+      fail(`${file}: items between the posts markers must be title, link, guid, pubDate and description text elements indented by 6 spaces`);
+    }
+    if (fields.has(match[1])) fail(`${file}: item between the posts markers has two <${match[1]}> elements`);
+    fields.set(match[1], decodeXmlText(match[2], file));
+    rest = rest.slice(match[0].length);
+  }
+  for (const field of ['title', 'link', 'guid', 'pubDate', 'description']) {
+    if (!fields.has(field) || fields.get(field).trim() === '') {
+      fail(`${file}: item between the posts markers needs a non-empty <${field}>`);
+    }
+  }
+  return fields;
+}
+
 function feedItems(posts, currentRegion) {
   const generatedUrls = new Set(posts.map(postUrl));
   const kept = [];
@@ -242,24 +287,19 @@ function feedItems(posts, currentRegion) {
     }
     const [item] = match;
     rest = rest.slice(item.length);
-    const link = /<link>([^<]+)<\/link>/.exec(item)?.[1];
-    const guid = /<guid[^>]*>([^<]+)<\/guid>/.exec(item)?.[1];
+    const fields = parseFeedItem(item);
+    const link = fields.get('link').trim();
+    const guid = fields.get('guid').trim();
     // Generated items have link and GUID both equal to the post URL. Match
     // the URL shape, not just current posts, so removing or renaming a post
     // also removes its old feed item instead of keeping it as hand-written.
     const blogUrl = new RegExp(`^${SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/blogs/[a-z0-9]+(?:-[a-z0-9]+)*/$`);
-    if (link !== undefined && link === guid && blogUrl.test(link)) continue;
-    const pubDate = /<pubDate>([^<]+)<\/pubDate>/.exec(item)?.[1];
-    const instant = pubDate !== undefined ? parseFeedDate(pubDate) : NaN;
+    if (link === guid && blogUrl.test(link)) continue;
+    const instant = parseFeedDate(fields.get('pubDate').trim());
     if (Number.isNaN(instant)) {
       fail('feed.xml: hand-written item between the posts markers needs a valid RFC 822 <pubDate>');
     }
-    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(item)
-      || /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(item)
-      || item.includes(']]>')) {
-      fail('feed.xml: hand-written item between the posts markers contains invalid XML');
-    }
-    if (guid === undefined || guids.has(guid) || generatedUrls.has(guid)) {
+    if (guids.has(guid) || generatedUrls.has(guid)) {
       fail('feed.xml: hand-written item between the posts markers needs a unique <guid>');
     }
     guids.add(guid);
