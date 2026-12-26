@@ -249,9 +249,9 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-dashed { stroke-dasharray: 5 5; }
 .svg-arrow { fill: var(--muted); stroke: none; }
 @media print {
-  .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow { opacity: 1 !important; visibility: visible !important; }
-  .claim-line, .stall-line, .wal-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
-  .claim-line-c, .stall-line-c { stroke-dasharray: 5 5 !important; }
+  .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow, .ack-step, .ack-label, .ack-status, .ack-arrow, .bound-step, .bound-label, .bound-status, .bound-arrow { opacity: 1 !important; visibility: visible !important; }
+  .claim-line, .stall-line, .wal-line, .ack-line, .bound-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
+  .claim-line-c, .stall-line-c, .ack-line-b { stroke-dasharray: 5 5 !important; }
   header, .intro > h1, .intro > p, .intro .social-links, .section-heading, .post > *, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, footer { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 }
 @media (max-width: 520px) {
