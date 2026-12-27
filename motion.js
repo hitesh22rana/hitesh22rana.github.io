@@ -273,6 +273,10 @@
     '.ack-step', '.ack-line', '.ack-label, .ack-status, .ack-arrow');
   animateDiagram(document.querySelector('figure[data-motion="boundary"]'),
     '.bound-step', '.bound-line', '.bound-label, .bound-status, .bound-arrow');
+  animateDiagram(document.querySelector('figure[data-motion="rulers"]'),
+    '.ruler-step', '.ruler-line', '.ruler-label');
+  animateDiagram(document.querySelector('figure[data-motion="limit"]'),
+    '.limit-step', '.limit-line', '.limit-label, .limit-status, .limit-arrow');
 
   // Theme toggle bounce, timed with the circular reveal in theme.js.
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
