@@ -123,7 +123,7 @@ a config client   your settings, refreshed when it feels like it</code></pre></f
           <h2>The cache is a second deployment, run by past you</h2>
           <p>Caching exists for good reasons: speed, less server load, working on bad networks. The trouble is that every cache is a deployment decision you made earlier, possibly without noticing, and it keeps executing after you change your mind.</p>
           <p>Serve a file with a long freshness lifetime under a name that never changes, and you have told every browser: do not ask me again for a while. Reasonable when the file was stable. The day you change it, that instruction is still being obeyed, by machines you cannot reach.</p>
-          <p>And you cannot take it back. Purge your CDN, sure, that cache is yours. You cannot purge a stranger&#x27;s browser. The blunt exception, clearing all site data, only reaches browsers that come back, and takes everything else with it. Wait for the copy to expire, or stop asking for that name.</p>
+          <p>And you cannot take it back. Purge your CDN, sure, that cache is yours. You cannot purge a stranger&#x27;s browser. The blunt exception is asking a returning browser to clear its cache for the whole origin. It cannot target one file, and it only reaches browsers that come back and receive the header. Wait for the copy to expire, or stop asking for that name.</p>
           <p>That second option is the way out, and it fits in one line: if the content changes, the name should change.</p>
           <h2>Separate the pointer from the payload</h2>
           <p>The standard shape for the web splits files into two kinds, treated oppositely.</p>
