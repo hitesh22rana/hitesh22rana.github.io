@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Rdxt3LZDKkV4WkYU7Sh5mnK8Vk/lwvLEu4jOgYBdSRk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Shipped is not the same as running | Hitesh Rana">
+    <meta property="og:description" content="Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Shipped is not the same as running | Hitesh Rana">
+    <meta name="twitter:description" content="Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    <link rel="stylesheet" href="../../style.css?v=33b7e912">
+    <script src="../../theme.js?v=c0b01b46"></script>
+    <script src="../../gsap.min.js?v=96c01b81" defer></script>
+    <script src="../../motion.js?v=7bab8038" defer></script>
+    <meta property="article:published_time" content="2026-12-28">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Shipped is not the same as running",
+  "description": "Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.",
+  "datePublished": "2026-12-28",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/"
+}</script>
+    <title>Shipped is not the same as running | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2026-12-28">28 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>7 min read</span></p>
+          <h1>Shipped is not the same as running</h1>
+          <p class="lede">Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs.</p>
+
+          <p>You fix the bug. Tests pass, the deploy goes green, you open the page and the fix is right there. You close the ticket.</p>
+          <p>Then a user reports the same bug, with a screenshot showing the old interface. Not a similar interface. The old one, the one you replaced.</p>
+          <p>Your first thought is that the deploy failed. Your second is worse: it worked, and it did not matter. The user never asked your server for the new code. Their browser had a copy of the old code, decided it was still good, and ran that.</p>
+          <p>This happened to me on my own site, harmlessly. I shipped a new page whose diagrams were meant to animate, using a shared script the older pages already used. The older pages animated. The new page sat still. The script had changed, but its name had not, so my browser kept the copy it already had. A hard refresh fixed it for me. It would not have fixed it for anyone else, because nobody hard refreshes a site they have no reason to distrust.</p>
+          <p>That is the whole post, really. Shipping updates the copy you control. Users run the copies they already have.</p>
+          <h2>Deployment is a distribution problem</h2>
+          <p>We talk about deploys as a moment: before, old version; after, new version. That fits a server you own. Replace the binary, restart, every request runs the new code. One copy, one switch.</p>
+          <p>Most software is not like that. Copies of the code live in places you do not control:</p>
+          <figure class="code"><figcaption>copies of the same release</figcaption><pre tabindex="0" role="region" aria-label="Code: where copies of a release live"><code>your server       the copy you just deployed
+a CDN edge        a copy near the user, on its own schedule
+a browser cache   a copy on the user&#x27;s machine
+a service worker  a copy that can answer instead of the network
+a phone           an app version from their last update
+a config client   your settings, refreshed when it feels like it</code></pre></figure>
+          <p>A deploy changes the first line. Everything below it updates when it decides to, or when you designed it to. So the honest question after a release is not &quot;is it deployed?&quot; It is &quot;which copies are people actually running, and how long will the old ones survive?&quot; Sometimes minutes, sometimes months. The pipeline will not tell you, because from its side, everything is green.</p>
+          <figure class="diagram" tabindex="0" data-motion="copies" aria-label="Scrollable diagram: after one deploy, the server updates immediately while CDN, browser, service worker and phone copies update later">
+<svg viewBox="0 0 680 330" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">One deploy, many copies</title>
+<desc id="d1d">A deploy updates the server at once. A CDN copy, a browser cache, a service worker and a phone app each pick up the new version later, on their own schedule.</desc>
+<text class="svg-label svg-accent-text" x="190" y="28" text-anchor="middle">deploy</text>
+<path class="svg-line svg-dashed" d="M190 38v252"/>
+<text class="svg-label svg-muted-text" x="650" y="28" text-anchor="end">later</text>
+<g class="svg-box copies-step"><rect x="8" y="48" width="150" height="40" rx="8"/><text x="83" y="73" text-anchor="middle">your server</text></g>
+<path class="svg-line svg-accent-line copies-line copies-line-a" d="M190 68h460"/>
+<text class="svg-label copies-label copies-label-a" x="200" y="60">new version</text>
+<text class="svg-label svg-muted-text copies-status copies-status-a" x="650" y="60" text-anchor="end">at deploy</text>
+<g class="svg-box copies-step"><rect x="8" y="102" width="150" height="40" rx="8"/><text x="83" y="127" text-anchor="middle">CDN edge</text></g>
+<path class="svg-line svg-dashed" d="M190 122h90"/>
+<path class="svg-line svg-accent-line copies-line copies-line-b" d="M280 122h370"/>
+<text class="svg-label copies-label copies-label-b" x="200" y="114">old</text>
+<text class="svg-label svg-muted-text copies-status copies-status-b" x="650" y="114" text-anchor="end">purge or expiry</text>
+<g class="svg-box copies-step"><rect x="8" y="156" width="150" height="40" rx="8"/><text x="83" y="181" text-anchor="middle">browser cache</text></g>
+<path class="svg-line svg-dashed" d="M190 176h200"/>
+<path class="svg-line svg-accent-line copies-line copies-line-c" d="M390 176h260"/>
+<text class="svg-label copies-label copies-label-c" x="200" y="168">old</text>
+<text class="svg-label svg-muted-text copies-status copies-status-c" x="650" y="168" text-anchor="end">when it expires</text>
+<g class="svg-box copies-step"><rect x="8" y="210" width="150" height="40" rx="8"/><text x="83" y="235" text-anchor="middle">service worker</text></g>
+<path class="svg-line svg-dashed" d="M190 230h310"/>
+<path class="svg-line svg-accent-line copies-line copies-line-d" d="M500 230h150"/>
+<text class="svg-label copies-label copies-label-d" x="200" y="222">old</text>
+<text class="svg-label svg-muted-text copies-status copies-status-d" x="650" y="222" text-anchor="end">tabs close</text>
+<g class="svg-box copies-step"><rect x="8" y="264" width="150" height="40" rx="8"/><text x="83" y="289" text-anchor="middle">phone app</text></g>
+<path class="svg-line svg-dashed" d="M190 284h430"/>
+<path class="svg-line svg-accent-line copies-line copies-line-e" d="M620 284h30"/>
+<text class="svg-label copies-label copies-label-e" x="200" y="276">old</text>
+<text class="svg-label svg-muted-text copies-status copies-status-e" x="650" y="276" text-anchor="end">user updates</text>
+</svg>
+<figcaption>One deploy, many copies. The server switches at once, everything else switches when it decides to.</figcaption>
+</figure>
+          <h2>The cache is a second deployment, run by past you</h2>
+          <p>Caching exists for good reasons: speed, less server load, working on bad networks. The trouble is that every cache is a deployment decision you made earlier, possibly without noticing, and it keeps executing after you change your mind.</p>
+          <p>Serve a file with a long freshness lifetime under a name that never changes, and you have told every browser: do not ask me again for a while. Reasonable when the file was stable. The day you change it, that instruction is still being obeyed, by machines you cannot reach.</p>
+          <p>And you cannot take it back. Purge your CDN, sure, that cache is yours. You cannot purge a stranger&#x27;s browser. There is no API for &quot;please forget what I told you last week&quot;. Wait for the copy to expire, or stop asking for that name.</p>
+          <p>That second option is the way out, and it fits in one line: if the content changes, the name should change.</p>
+          <h2>Separate the pointer from the payload</h2>
+          <p>The standard shape for the web splits files into two kinds, treated oppositely.</p>
+          <p>The HTML page is a pointer. Its address is stable, people bookmark it, and its contents change every release because it points at the current assets. So check it often. <code>Cache-Control: no-cache</code> sounds like it forbids storing the page, but it means: store it, but check with the server before reusing it. If nothing changed, the server answers <code>304 Not Modified</code> and the stored copy is used, so the check is cheap. A new release is then visible on the next visit, not whenever an old copy expires.</p>
+          <p>The assets are the payload: scripts, styles, fonts, images. Give each a name derived from its contents, usually a hash, and the name becomes a promise: this name will only ever mean these bytes. A changed file gets a new name and is fetched fresh. An unchanged file keeps its name and stays cached. Now cache the payload aggressively and honestly:</p>
+          <figure class="code"><figcaption>pointer checked, payload cached</figcaption><pre tabindex="0" role="region" aria-label="Code: cache headers for HTML and a content-hashed asset"><code>GET /index.html
+Cache-Control: no-cache
+
+GET /assets/app.3f9a1c.js
+Cache-Control: public, max-age=31536000, immutable</code></pre></figure>
+          <p>The second header keeps the copy fresh for a year, and <code>immutable</code> adds that the browser need not revalidate it even on reload. Reckless under a fixed name. For a content-hashed name, just true.</p>
+          <figure class="diagram" tabindex="0" data-motion="pointer" aria-label="Scrollable diagram: HTML is checked on every visit and points at content-hashed assets that can be cached for a year">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">Separate the pointer from the payload</title>
+<desc id="d2d">The HTML page keeps a stable address and is checked before reuse. Its assets carry content hashes in their names, so unchanged assets stay cached and a changed asset gets a new name and is fetched fresh.</desc>
+<g class="svg-box pointer-step"><rect x="8" y="24" width="190" height="44" rx="8"/><text x="103" y="51" text-anchor="middle">index.html</text></g>
+<g class="svg-box pointer-step"><rect x="8" y="104" width="190" height="44" rx="8"/><text x="103" y="131" text-anchor="middle">app.3f9a1c.js</text></g>
+<g class="svg-box svg-accent-box pointer-step"><rect x="8" y="184" width="190" height="44" rx="8"/><text x="103" y="211" text-anchor="middle">app.8c21de.js</text></g>
+<path class="svg-line pointer-line pointer-line-a" d="M198 46 C 290 46, 350 52, 448 58"/>
+<path class="svg-line pointer-line pointer-line-b" d="M198 126 C 290 126, 350 128, 448 130"/>
+<path class="svg-line svg-accent-line pointer-line pointer-line-c" d="M198 206 C 290 206, 350 204, 448 202"/>
+<path class="svg-arrow pointer-arrow pointer-arrow-a" d="M440 52 L452 58 L440 64 z"/>
+<path class="svg-arrow pointer-arrow pointer-arrow-b" d="M440 124 L452 130 L440 136 z"/>
+<path class="svg-arrow pointer-arrow pointer-arrow-c" d="M440 196 L452 202 L440 208 z"/>
+<text class="svg-label pointer-label pointer-label-a" x="252" y="38">stable address, checked</text>
+<text class="svg-label pointer-label pointer-label-b" x="252" y="118">name means these bytes</text>
+<text class="svg-label svg-accent-text pointer-label pointer-label-c" x="252" y="196">changed content, new name</text>
+<g class="svg-table">
+<rect x="452" y="16" width="220" height="220" rx="10"/>
+<path d="M452 52h220M452 124h220M452 196h220"/>
+<text class="svg-table-head" x="470" y="40">cache rule</text>
+<text x="470" y="84">pointer</text><text class="pointer-status pointer-status-a" x="652" y="84" text-anchor="end">revalidate</text>
+<text x="470" y="156">old payload</text><text class="pointer-status pointer-status-b" x="652" y="156" text-anchor="end">keep a year</text>
+<text x="470" y="222">new payload</text><text class="svg-accent-text pointer-status pointer-status-c" x="652" y="222" text-anchor="end">fetch fresh</text>
+</g>
+</svg>
+<figcaption>The pointer is checked often. The payload is named by its contents, so it can be cached hard and honestly.</figcaption>
+</figure>
+          <p>Two details decide whether this holds up:</p>
+          <ul class="post-list"><li>Deploy new assets before, or alongside, the HTML that points at them. A pointer to a missing file is a broken page.</li><li>Keep old assets around for a while. Someone may still hold last week&#x27;s HTML, from a cache or an open tab, pointing at last week&#x27;s filenames. Deleting them turns a slightly stale page into a broken one.</li></ul>
+          <p>This design does not fight the cache or recall copies. It makes staleness harmless: an old pointer loads old assets that still exist and work together, a fresh pointer loads the new ones, and versions never mix.</p>
+          <h2>Stale on purpose is still a choice</h2>
+          <p>Sometimes serving an old copy is the right call, and HTTP can say so out loud. <code>stale-while-revalidate</code> lets a cache serve a stale response for a set window while fetching a fresh one in the background. Instant answer now, updated answer for the next person, nobody waits.</p>
+          <p>Good trade for content that can be a little old: a listing page, a feed. Bad trade where old costs someone: a price, a permission, a kill switch you just pulled. The directive is not the decision; how old an answer you will defend, and for which data, is. Nothing errors either way. Some people simply see the past, with no banner saying so.</p>
+          <h2>The same problem, wearing other clothes</h2>
+          <p>None of this is specific to browsers. Anywhere a copy lives outside your control, shipping and running come apart.</p>
+          <p>A mobile app is the extreme case. Ship a fix today and users on last year&#x27;s version are still out there, because updating is their choice, storage and data plan. So your API cannot assume the current client: old versions call it with old assumptions, and either it stays compatible or they break. Forced upgrades trade a bug for locking someone out of an app that worked for them yesterday. Sometimes right, for a security fix. Still a trade, not a routine.</p>
+          <p>Feature flags look like the escape hatch, since they change behaviour without shipping code. But they are copies too: fetched at startup, held for the session, maybe cached on disk. Flip a flag and you have changed what the next fetch returns, not every running copy. If the flag is your emergency brake, what matters is how long the old value survives, not what the dashboard shows.</p>
+          <p>Service workers are a cache with opinions: one can answer requests from its own storage, which makes offline web apps possible. But a new one typically installs and waits while the old one controls open pages, until they close. Deliberate, so a page never mixes two versions. It also means a user who never closes tabs can run old code for a very long time.</p>
+          <p>Even a plain API has this shape: cached responses, pinned SDKs, a partner integration sending your old behaviour long after you moved on. You do not have one version in production, but a distribution of them, and the long tail is where confusing bug reports come from.</p>
+          <h2>Test the upgrade, not just the fresh start</h2>
+          <p>Most of us test the fresh state: clean install, empty cache, incognito window. Almost no real user is in that state when you ship. They arrive carrying the previous version, so test the upgrade too:</p>
+          <ul class="post-list"><li>Load the new release with the old cache still warm. Does it work, or mix versions?</li><li>Keep an old client pointed at the new API. What does it send, and do with the reply?</li><li>Roll back, at least on paper. Copies that took the bad version must now take the reversal, on the same slow schedule.</li><li>Log the version actually running, from the client, so &quot;which build are you on&quot; is a query, not a question for a frustrated user.</li></ul>
+          <p>Without that, an old bug report looks like your fix failed. With it, you see the fix working where it has arrived, and old copies draining. One is a code problem, the other a waiting or nudge problem.</p>
+          <h2>The honest summary</h2>
+          <p>You cannot make every copy update at once, and should not want to. Caches and offline copies are why software is fast and resilient. The goal is not to eliminate old versions, but to know they exist, decide how long they may live, and let old and new coexist without breaking each other.</p>
+          <p>So before calling something shipped, ask:</p>
+          <ul class="post-list"><li>Where do copies of this live, outside my control?</li><li>How long can the oldest copy survive, and what decides that?</li><li>If the content changes, does the name change with it?</li><li>Can old and new run side by side, against the same API and data?</li><li>How will I know which versions people are actually running?</li><li>If this release is bad, how does the reversal reach copies that already took it?</li></ul>
+          <p>Deploying updates one copy, the easy one. Shipping gets the change into the copies people run. The gap between them is where &quot;works on my machine&quot; hides.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>
