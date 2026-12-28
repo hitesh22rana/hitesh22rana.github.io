@@ -8,6 +8,13 @@
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <!-- posts:begin blog items generated from posts.json by generate-posts.mjs; hand-written items here are kept and sorted by date -->
     <item>
+      <title>Shipped is not the same as running</title>
+      <link>https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0530</pubDate>
+      <description>Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.</description>
+    </item>
+    <item>
       <title>Length is a unit, not a number</title>
       <link>https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/</guid>
