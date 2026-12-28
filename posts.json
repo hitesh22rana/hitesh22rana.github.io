@@ -1,5 +1,14 @@
 [
   {
+    "slug": "shipped-is-not-the-same-as-running",
+    "title": "Shipped is not the same as running",
+    "date": "2026-12-28",
+    "readMinutes": 7,
+    "summary": "Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs.",
+    "feedDescription": "Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs, so shipping is a distribution problem.",
+    "llmsDescription": "Deploying a fix only updates the copy you control. Browsers, CDNs, service workers and old app versions keep running theirs. Covers deployment as distribution, caches as a second deployment, separating the HTML pointer from content-hashed payload assets, stale-while-revalidate, mobile version tails, feature flags, service workers, and testing the upgrade instead of only the fresh start."
+  },
+  {
     "slug": "length-is-a-unit-not-a-number",
     "title": "Length is a unit, not a number",
     "date": "2026-12-27",
