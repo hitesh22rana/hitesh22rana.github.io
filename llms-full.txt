@@ -28,6 +28,7 @@ Most of these started with “how hard can it be?”
 
 ### Open source
 
+- Added [float32 and float64 support to confluent-kafka-go's ConfigMap](https://github.com/confluentinc/confluent-kafka-go/pull/1668) (merged).
 - Added [interval-based syncing to rosedblabs/wal](https://github.com/rosedblabs/wal/pull/44) (merged).
 - Reported [an mTLS handshake failure between the Go SDK and Meilisearch](https://github.com/meilisearch/meilisearch-go/issues/719) ([server report](https://github.com/meilisearch/meilisearch/issues/5898)).
 - Proposed [a single-image SigNoz setup](https://github.com/SigNoz/signoz/issues/7107) for quick testing.
