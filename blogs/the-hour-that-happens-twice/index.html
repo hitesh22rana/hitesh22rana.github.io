@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WN3+o3IDKszaaZ+fhSdk1jMu6i/iyPnJNXTFbXsnGOk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="The hour that happens twice | Hitesh Rana">
+    <meta property="og:description" content="Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The hour that happens twice | Hitesh Rana">
+    <meta name="twitter:description" content="Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    <link rel="stylesheet" href="../../style.css?v=1ffef64b">
+    <script src="../../theme.js?v=c0b01b46"></script>
+    <script src="../../gsap.min.js?v=96c01b81" defer></script>
+    <script src="../../motion.js?v=7bab8038" defer></script>
+    <meta property="article:published_time" content="2026-12-29">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "The hour that happens twice",
+  "description": "Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.",
+  "datePublished": "2026-12-29",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/"
+}</script>
+    <title>The hour that happens twice | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2026-12-29">29 Dec 2026</time><span class="meta-sep" aria-hidden="true"> · </span><span>12 min read</span></p>
+          <h1>The hour that happens twice</h1>
+          <p class="lede">Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule.</p>
+
+          <p>A job runs at 01:30 every day in New York.</p>
+          <p>On 1 November 2026, clocks fall back. The hour from 01:00 to 02:00 happens, ends, and happens again. So 01:30 is not one moment that day. It is two moments, an hour apart: 05:30 UTC while the city is still on daylight time, and 06:30 UTC after it returns to standard time.</p>
+          <p>Does the job run once, or twice?</p>
+          <p>Most people, asked cold, say once. It is a daily job. It ran today. Running it again an hour later because the clock repeated itself feels like a bug, the kind that sends two invoices or two reminder emails.</p>
+          <p>Now change the schedule slightly. The job runs every five minutes during hour 1. Same morning, same repeated hour. Does it run through both passes of the hour, or stop after the first?</p>
+          <p>Here most people flip. Every five minutes means every five minutes. Skipping an hour of runs because the wall clock reused some numbers feels like the bug.</p>
+          <p>Both answers are reasonable. They are also different answers for schedules that look almost identical, and somebody has to pick. In most systems nobody picks. The cron library picks, silently, in code nobody on the team has read, and the team finds out on the one morning a year when it matters.</p>
+          <p>That is the real subject of cron. Not the five fields. The five fields are the easy part, and they fit in a table everyone has seen. The hard part is everything the table does not say: what happens in the hour that happens twice, the hour that never happens, whether a given instant is an occurrence or just close to one, and whether two differently written schedules are actually the same schedule.</p>
+          <p>I spent a while building a job scheduler, <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a>, and its cron engine kept growing answers to those questions. Eventually the answers were worth more than the scheduler around them, so they became their own library: <a href="https://github.com/hitesh22rana/wallcron">wallcron</a>, a cron parser and occurrence engine for Go, with a stable API. This post is about the questions, because they apply to any scheduler you will ever run, whatever library sits under it.</p>
+          <h2>A schedule is a set of wall times, not a set of instants</h2>
+          <p>Start with the confusion underneath everything else. There are two kinds of time in this story.</p>
+          <p>An instant is a point on the one true timeline. 05:30 UTC on 1 November 2026 is an instant. It happens once, everywhere, and two clocks that disagree about it are just wrong.</p>
+          <p>A wall time is what a clock on a wall in some place shows. 01:30 in New York is a wall time. On most days it names one instant. On fall-back day it names two. On spring-forward day, 02:30 names none, because clocks jump from 02:00 to 03:00 and that reading never appears.</p>
+          <p>Cron expressions are written in wall times. <code>30 1 * * *</code> does not mean a fixed offset from midnight UTC. It means: whenever the local clock reads 01:30. That is usually what humans want. A report at 09:00 in Kolkata should run at 09:00 in Kolkata, and if the government changes the offset, the report should follow the clock, not the old instant.</p>
+          <p>But execution happens at instants. A worker wakes up at an instant and runs the job. So every cron engine is a translator between a set of wall times, which is what you wrote, and a set of instants, which is what runs. On ordinary days the translation is boring, one to one. Twice a year, in zones that observe daylight saving, it is not. A wall time maps to two instants, or to zero.</p>
+          <p>Every DST bug in a scheduler is a disagreement about that translation. And the translation has to be decided somewhere: in your product requirements, in your library's documentation, or by accident in a loop that adds 24 hours to a timestamp and hopes.</p>
+          <p>That last one is worth naming, because it is the most common implementation of &quot;daily&quot;. Take the last run instant, add 24 hours. Around a transition, the job drifts an hour off the wall clock, then stays there. Or take local midnight, add a duration. Durations are instant arithmetic. Schedules are wall-clock arithmetic. Mixing them is how a 09:00 job becomes an 08:00 job twice a year, permanently, until someone notices.</p>
+          <h2>The fold: once, twice, or it depends what you wrote</h2>
+          <p>Back to 01:30. The repeated hour is called a fold, because the timeline folds back over the same wall readings.</p>
+          <p>There are three defensible policies. Run at the first 01:30 only. Run at the second only. Run at both. Each is right for some job. A daily billing run wants once. A metrics scrape every five minutes wants both passes, because the hour really did last two hours. A job that must run after some other system's 01:00 batch, in standard time, might genuinely want the second.</p>
+          <p>wallcron's default is the answer most people gave above, encoded as a rule about how the schedule was written. If the minute or hour field is a wildcard, in the specific sense that it starts with a star, both instants occur. If both fields are fixed numbers, only the first occurs.</p>
+          <figure class="code"><figcaption>the star carries meaning</figcaption><pre tabindex="0" role="region" aria-label="Code: the star carries meaning"><code>30 1 * * *     01:30 fixed       first 01:30 only
+0 * * * *      every hour        both 01:00 instants
+*/5 1 * * *    every 5 minutes   both passes of hour 1
+0-59 1 * * *   every minute      first pass only</code></pre></figure>
+          <p>Look at the last two lines, because they are the interesting ones. <code>*/5</code> and an explicit range can describe the same set of minutes on an ordinary day. On fold day they behave differently, because the star carries meaning beyond the values it expands to. It says &quot;this field is a cadence&quot;, and a cadence keeps its rhythm through the repeated hour. A fixed list says &quot;these wall readings&quot;, and each reading is taken once, at its first appearance.</p>
+          <figure class="diagram" tabindex="0" data-motion="fold" aria-label="Scrollable diagram: on fall-back day a fixed 01:30 job runs once, an every-five-minutes job runs through both passes of hour 1, and an explicit minute range runs through the first pass only">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">The hour that happens twice</title>
+<desc id="d1d">Wall readings on fall-back day in New York: 01:00 to 02:00 occurs twice. A fixed 01:30 schedule fires at the first 01:30 only, an every-five-minutes cadence fires through both passes, and an explicit 0-59 minute range fires through the first pass only.</desc>
+<text class="svg-label svg-muted-text" x="190" y="28" text-anchor="middle">00:00</text>
+<text class="svg-label svg-accent-text" x="300" y="28" text-anchor="middle">01:00</text>
+<text class="svg-label svg-accent-text" x="410" y="28" text-anchor="middle">01:00 again</text>
+<text class="svg-label svg-muted-text" x="520" y="28" text-anchor="middle">02:00</text>
+<text class="svg-label svg-muted-text" x="630" y="28" text-anchor="middle">03:00</text>
+<path class="svg-line svg-dashed" d="M190 38v190M300 38v190M410 38v190M520 38v190M630 38v190"/>
+<g class="svg-box fold-step"><rect x="8" y="58" width="150" height="40" rx="8"/><text x="83" y="83" text-anchor="middle">30 1 * * *</text></g>
+<path class="svg-line svg-accent-line fold-line fold-line-a" d="M190 78h165"/>
+<text class="svg-label fold-label fold-label-a" x="365" y="70">● first 01:30</text>
+<text class="svg-label svg-muted-text fold-status fold-status-a" x="672" y="70" text-anchor="end">once, 05:30Z</text>
+<g class="svg-box fold-step"><rect x="8" y="118" width="150" height="40" rx="8"/><text x="83" y="143" text-anchor="middle">*/5 1 * * *</text></g>
+<path class="svg-line svg-accent-line fold-line fold-line-b" d="M300 138h220"/>
+<text class="svg-label fold-label fold-label-b" x="300" y="130">both passes of hour 1</text>
+<text class="svg-label svg-muted-text fold-status fold-status-b" x="672" y="130" text-anchor="end">cadence keeps rhythm</text>
+<g class="svg-box fold-step"><rect x="8" y="178" width="150" height="40" rx="8"/><text x="83" y="203" text-anchor="middle">0-59 1 * * *</text></g>
+<path class="svg-line fold-line fold-line-c" d="M300 198h110"/>
+<text class="svg-label fold-label fold-label-c" x="420" y="190">first pass only</text>
+<text class="svg-label svg-muted-text fold-status fold-status-c" x="672" y="190" text-anchor="end">fixed readings, once</text>
+</svg>
+<figcaption>Fall-back day in New York. The star is a cadence, so it runs through both passes. Fixed readings are taken once.</figcaption>
+</figure>
+          <p>Is that the right rule? It is at least a rule with a reason: it matches what the two kinds of author usually meant. It also has history. Vixie cron, the ancestor of most cron implementations, made similar distinctions, and schedulers that ignore them surprise people who migrated expressions expecting the old behaviour.</p>
+          <p>But the deeper point is not which default wins. It is that the default is a policy, it should be written down, and it should be overridable in code rather than by rewriting the expression and hoping. So wallcron also takes explicit options:</p>
+          <figure class="code"><figcaption>say the policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the policy in code"><code>schedule, err := wallcron.ParseWithOptions(
+    "30 1 * * *", "America/New_York",
+    wallcron.Options{Fold: wallcron.FoldBoth},
+)</code></pre></figure>
+          <p><code>FoldFirst</code>, <code>FoldSecond</code>, <code>FoldBoth</code>. The choice sits in your code review, where a human can argue with it, instead of inside a library's loop, where nobody can.</p>
+          <h2>The gap: the hour that never happens</h2>
+          <p>Spring is the mirror image. On 8 March 2026 in New York, clocks jump from 02:00 to 03:00. A job scheduled for 02:30 has no wall time to attach to. That reading never appears on any clock in the city.</p>
+          <p>Again there are three policies. Skip it: no run that day. Shift forward: run at 03:30, preserving how far into the missing hour the job fell. Shift backward: run at 01:30, before the jump.</p>
+          <p>wallcron defaults to skip, and the reasoning matters more than the choice. Shifting invents an occurrence the schedule never asked for, at a wall time the author did not write. Sometimes that is exactly right. A daily job that must run every day should probably run late rather than never. But that is a delivery guarantee, and delivery belongs to the runner: the part of your system that decides whether a missed run is caught up, dropped, or retried. If the occurrence engine silently shifts, the runner cannot tell a real 03:30 occurrence from a rescued 02:30 one, and the two policies get tangled.</p>
+          <p>So the engine answers the narrow question honestly: under skip, there is no occurrence in the gap. If you want shifting, say so:</p>
+          <figure class="code"><figcaption>say the policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the policy in code"><code>wallcron.Options{Gap: wallcron.GapShiftForward}</code></pre></figure>
+          <p>And note what shift forward means precisely, because libraries differ here too. Some shift to the transition instant itself, so 02:15 and 02:45 both land at 03:00, collapsing two jobs into one moment and losing their order. Shifting by the length of the gap keeps them apart: 03:15 and 03:45. Small detail. Exactly the kind that only shows up in production, once a year, at 3am, which is when all of this shows up.</p>
+          <figure class="diagram" tabindex="0" data-motion="gap" aria-label="Scrollable diagram: on spring-forward day 02:30 never occurs, so a job can skip that day, shift forward to 03:30, or shift backward to 01:30">
+<svg viewBox="0 0 680 252" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">The hour that never happens</title>
+<desc id="d2d">Wall readings on spring-forward day in New York jump from 02:00 to 03:00, so 02:30 never occurs. Skipping means no run that day, shifting forward by the gap length lands at 03:30, and shifting backward lands at 01:30.</desc>
+<text class="svg-label svg-muted-text" x="190" y="28" text-anchor="middle">00:00</text>
+<text class="svg-label svg-muted-text" x="300" y="28" text-anchor="middle">01:00</text>
+<text class="svg-label svg-accent-text" x="410" y="28" text-anchor="middle">02:00 never</text>
+<text class="svg-label svg-muted-text" x="520" y="28" text-anchor="middle">03:00</text>
+<text class="svg-label svg-muted-text" x="630" y="28" text-anchor="middle">04:00</text>
+<path class="svg-line svg-dashed" d="M190 38v190M300 38v190M520 38v190M630 38v190"/>
+<g class="svg-box svg-dim"><rect x="355" y="38" width="110" height="190" rx="8"/></g>
+<g class="svg-box gap-step"><rect x="8" y="58" width="150" height="40" rx="8"/><text x="83" y="83" text-anchor="middle">skip</text></g>
+<path class="svg-line gap-line gap-line-a" d="M190 78h165"/>
+<text class="svg-label gap-label gap-label-a" x="365" y="70">02:30 has no instant</text>
+<text class="svg-label svg-muted-text gap-status gap-status-a" x="672" y="70" text-anchor="end">no run that day</text>
+<g class="svg-box gap-step"><rect x="8" y="118" width="150" height="40" rx="8"/><text x="83" y="143" text-anchor="middle">shift forward</text></g>
+<path class="svg-line svg-accent-line gap-line gap-line-b" d="M190 138h385"/>
+<text class="svg-label gap-label gap-label-b" x="585" y="130">● 03:30</text>
+<text class="svg-label svg-muted-text gap-status gap-status-b" x="672" y="130" text-anchor="end">late, by gap length</text>
+<g class="svg-box gap-step"><rect x="8" y="178" width="150" height="40" rx="8"/><text x="83" y="203" text-anchor="middle">shift backward</text></g>
+<path class="svg-line gap-line gap-line-c" d="M190 198h165"/>
+<text class="svg-label gap-label gap-label-c" x="365" y="190">● 01:30</text>
+<text class="svg-label svg-muted-text gap-status gap-status-c" x="672" y="190" text-anchor="end">early, before jump</text>
+</svg>
+<figcaption>Spring-forward day in New York. The missing hour needs a policy: skip it, or shift by the length of the gap.</figcaption>
+</figure>
+          <p>The extremes are instructive, too. Not every transition is one hour. Lord Howe Island shifts by thirty minutes. Some zones shift by more. In 2011, Samoa skipped an entire day, moving across the date line: 30 December simply did not occur in Pacific/Apia. A daily job there has a date with no occurrences at all, and a monthly job pinned to 30 December waits a year under skip. If your engine assumes transitions are one hour at 02:00, it is not handling daylight saving. It is handling the one transition its author tested.</p>
+          <h2>Parsing should not read the clock</h2>
+          <p>Here is a quieter trap. Many cron libraries validate a schedule by checking that it has a next occurrence, computed from now. That makes parsing depend on when you parse.</p>
+          <p>Consider a schedule that only fires on 29 February. Parse it in 2027 and the next occurrence is 2028, fine. Consider something stranger: a schedule whose occurrences all fall inside a daylight-saving gap in some years. There is a real example in wallcron's tests, a schedule in Sydney that fired in 2000 and, because the transition rules changed, never fires again. Same expression, same timezone. Valid then, impossible now.</p>
+          <p>If parsing rejects schedules with no upcoming occurrence, then whether your stored configuration loads depends on the date you restart the service. A workflow created years ago, replayed after a deploy, fails validation not because anyone changed it but because time passed. Worse, in a system with idempotency keys, a replayed request that originally succeeded must return the original result. If you revalidate against the current clock before checking the replay, the same request succeeds in January and errors in June. The request did not change. Your parser's opinion of it did.</p>
+          <p>So split the two questions. Parsing asks: is this expression well formed, in a timezone that exists? That answer never changes, so parsing should be deterministic and clock-free. Validation against an instant asks: does this schedule occur after this moment? That answer changes with time, so the moment should be an explicit argument, supplied by the caller who knows which moment matters:</p>
+          <figure class="code"><figcaption>validation needs an instant</figcaption><pre tabindex="0" role="region" aria-label="Code: validation needs an instant"><code>schedule, err := wallcron.Parse("30 9 * * MON-FRI", "Asia/Kolkata")
+err = schedule.ValidateAt(now)
+next := schedule.Next(now)</code></pre></figure>
+          <p>This sounds like API pedantry until you run a scheduler with stored schedules, retries and replays. Then it is the difference between a system whose behaviour you can reason about and one whose behaviour depends on when each node happened to restart.</p>
+          <p>The same thinking applies in the other direction. <code>Next</code> is strictly after its anchor, <code>Prev</code> strictly before, and <code>Matches</code> answers whether an instant is an occurrence at all, under the same fold and gap rules. These sound trivial and are where engines quietly disagree with themselves: a <code>Next</code> that returns an instant <code>Matches</code> rejects, or a <code>Prev</code> that cannot walk back across a fold to the occurrence <code>Next</code> just came from. If the three do not share one semantics, every feature built on them, backfills, previews, &quot;did it run&quot; checks, inherits the inconsistency.</p>
+          <h2>When does a schedule end?</h2>
+          <p>Some schedules never fire. <code>0 0 30 2 *</code> is 30 February. It parses fine. It will never occur, in any year, in any timezone.</p>
+          <p>A scheduler has to decide what that means. Reject it at creation, and you have made a product decision that impossible schedules are user error, which is defensible. Accept it, and you need an answer for the worker that keeps asking when it runs next. The bad answer is asking forever: a hot loop, or a job that wakes up daily to discover, again, that February has no 30th.</p>
+          <p><a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a> calls the good answer quiescence. The schedule is stored, it simply has no next occurrence, and the workflow goes quiet instead of spinning. If someone edits the schedule into something possible, it wakes up. That required the engine to say &quot;no occurrence&quot; as a distinct, typed answer, not as a zero time or an error you pattern-match by string:</p>
+          <figure class="code"><figcaption>never is a typed answer</figcaption><pre tabindex="0" role="region" aria-label="Code: never is a typed answer"><code>errors.Is(err, wallcron.ErrNoOccurrence)</code></pre></figure>
+          <p>And &quot;no occurrence&quot; needs a horizon. Search forever and a February 30 schedule hangs your parser. Search a year and a February 29 schedule looks impossible three years out of four, worse across a non-leap century: after February 2096, the next leap day is 2104, eight years later, because 2100 is not a leap year. wallcron searches a 400-year horizon, one full Gregorian cycle, after which the calendar repeats. If a schedule does not occur in 400 years of wall dates, it does not occur. That is a proof, not a timeout, and it is the kind of bound you want under a claim as strong as &quot;never&quot;.</p>
+          <h2>Are these the same schedule?</h2>
+          <p>The last question is the one that bites stored systems. A user edits a workflow and submits <code>0 9 * * 1-5</code>. The stored schedule says <code>0 9 * * MON-FRI</code>. Did anything change?</p>
+          <p>If you compare strings, yes, and you bump a version, invalidate caches, restart workers, maybe re-run something. If you compare meaning, no. Nothing changed, and the correct response is to do nothing.</p>
+          <p>Meaning needs a canonical form: one string per distinct schedule, computed from the semantics, so equality is string equality on the canonical form. Names expand to numbers, Sunday 7 becomes Sunday 0, steps expand, timezone aliases resolve to one canonical name, so <code>Asia/Calcutta</code> and <code>Asia/Kolkata</code> are the same schedule because they are the same place. wallcron's canonical form is versioned, prefixed <code>wc1:</code>, because the day the canonicalisation rules improve, old stored identities must not silently collide with new ones. It is an identity key, not a storage format. You store the expression the user wrote. You hash the canonical form for idempotency and change detection.</p>
+          <p>And here the fold comes back, because canonicalisation has to respect it. Remember <code>*/5,0 1 * * *</code> and <code>0,*/5 1 * * *</code>. Same minutes, same hour. But the first field starts with a star and the second does not, so under the default fold policy the first fires through both passes of the repeated hour and the second fires only in the first. They are different schedules. A canonicaliser that sorts list items and dedupes values, the obvious implementation, declares them identical, and now your change detection cannot see a real change, or worse, your dedupe merges two workflows that run at different times.</p>
+          <p>This is why I keep saying the star is not just shorthand for a range. In cron, how a field was written is part of what it means. The day fields have their own version of this: if both day-of-month and day-of-week are restricted, a day matches when either matches, the famous Vixie OR rule, so <code>0 0 1 * MON</code> fires on the 1st and on every Monday, not only on Mondays that are the 1st. Restrict only one and it behaves as everyone expects. Generations of engineers have shipped the AND version by accident. The rule is arbitrary. It is also load-bearing, because expressions in the wild were written against it.</p>
+          <h2>Timezones are a catalog, not whatever the host has</h2>
+          <p>One more stored-system problem. A timezone name is an identifier, and identifiers need one authority.</p>
+          <p>If each node resolves names against whatever timezone data its operating system ships, then acceptance depends on the node. One machine knows a newly created zone, another does not, and the same schedule is valid on the API server and invalid on the worker that has to run it. Aliases make it worse: if one node stores <code>Asia/Calcutta</code> verbatim and another stores <code>Asia/Kolkata</code>, your identity comparison splits one schedule into two.</p>
+          <p>So wallcron resolves names against a fixed catalog, versioned with the library: 343 canonical zones and 254 aliases at the current IANA release. A name outside the catalog is rejected even if the host could load it. That trades a little freshness, a brand new zone waits for a library update, for determinism: every node running the same version accepts exactly the same names and stores exactly the same canonical spelling. For a distributed scheduler, that trade is not close. The rules for when clocks change still come from runtime timezone data, and keeping that current is an operational job. But identity, the part you hash and compare, should not drift with whichever container image a node booted from.</p>
+          <h2>What I would check in any scheduler</h2>
+          <p>None of this requires my library. It requires asking your current one some questions, preferably before November:</p>
+          <ul class="post-list"><li>A fixed 01:30 job on fall-back day: once or twice? An every-five-minutes job in the same hour? Do you know, or are you about to find out?</li><li>A 02:30 job on spring-forward day: skipped, shifted, or run at the transition instant along with everything else in the gap?</li><li>Does parsing depend on the current time? Can a stored schedule become invalid while sitting in your database?</li><li>Can the engine say &quot;never&quot; as a typed answer, with a horizon that proves it, or does something poll forever?</li><li>Are <code>MON-FRI</code> and <code>1-5</code> the same schedule to your change detection? Are the two star spellings above different?</li><li>Do all your nodes accept the same timezone names and store the same spelling?</li></ul>
+          <p>If the answers live in documentation and tests, you have a contract. If they live in the implementation, you have a surprise scheduled twice a year.</p>
+          <p>That, in the end, is all wallcron is: those answers, written down, with fixtures. Deterministic parsing, explicit fold and gap policies, <code>Next</code>, <code>Prev</code> and <code>Matches</code> sharing one semantics, a versioned canonical identity, a fixed timezone catalog, standard library only. It started as the cron engine inside <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a>, which now runs on it, and it earned its own repository when I realised the semantics were the product and the scheduler was just their first customer.</p>
+          <p>Cron looks like five small fields. It is really a small language for describing sets of wall times, plus a policy for the days the wall clock misbehaves. Write the policy down. The hour that happens twice is coming either way.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>
