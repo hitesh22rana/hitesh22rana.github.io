@@ -1,5 +1,14 @@
 [
   {
+    "slug": "the-hour-that-happens-twice",
+    "title": "The hour that happens twice",
+    "date": "2026-12-29",
+    "readMinutes": 12,
+    "summary": "Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule.",
+    "feedDescription": "Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.",
+    "llmsDescription": "Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Covers wall times versus instants, fold and gap policies, clock-free parsing and replay safety, quiescence and the 400-year horizon, canonical schedule identity, and timezone catalogs, with wallcron as the worked example."
+  },
+  {
     "slug": "shipped-is-not-the-same-as-running",
     "title": "Shipped is not the same as running",
     "date": "2026-12-28",
