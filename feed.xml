@@ -8,6 +8,13 @@
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <!-- posts:begin blog items generated from posts.json by generate-posts.mjs; hand-written items here are kept and sorted by date -->
     <item>
+      <title>The hour that happens twice</title>
+      <link>https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0530</pubDate>
+      <description>Cron looks like five small fields until daylight saving repeats an hour, deletes one, and asks whether two different strings are the same schedule. Those answers are a contract, not an edge case.</description>
+    </item>
+    <item>
       <title>Shipped is not the same as running</title>
       <link>https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/</guid>
