@@ -124,7 +124,7 @@
 </figure>
           <p>Is that the right rule? It is at least a rule with a reason: it matches what the two kinds of author usually meant. It also has history. Vixie cron, the ancestor of most cron implementations, made similar distinctions, and schedulers that ignore them surprise people who migrated expressions expecting the old behaviour.</p>
           <p>But the deeper point is not which default wins. It is that the default is a policy, it should be written down, and it should be overridable in code rather than by rewriting the expression and hoping. So wallcron also takes explicit options:</p>
-          <figure class="code"><figcaption>say the policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the policy in code"><code>schedule, err := wallcron.ParseWithOptions(
+          <figure class="code"><figcaption>say the fold policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the fold policy in code"><code>schedule, err := wallcron.ParseWithOptions(
     "30 1 * * *", "America/New_York",
     wallcron.Options{Fold: wallcron.FoldBoth},
 )</code></pre></figure>
@@ -134,7 +134,7 @@
           <p>Again there are three policies. Skip it: no run that day. Shift forward: run at 03:30, preserving how far into the missing hour the job fell. Shift backward: run at 01:30, before the jump.</p>
           <p>wallcron defaults to skip, and the reasoning matters more than the choice. Shifting invents an occurrence the schedule never asked for, at a wall time the author did not write. Sometimes that is exactly right. A daily job that must run every day should probably run late rather than never. But that is a delivery guarantee, and delivery belongs to the runner: the part of your system that decides whether a missed run is caught up, dropped, or retried. If the occurrence engine silently shifts, the runner cannot tell a real 03:30 occurrence from a rescued 02:30 one, and the two policies get tangled.</p>
           <p>So the engine answers the narrow question honestly: under skip, there is no occurrence in the gap. If you want shifting, say so:</p>
-          <figure class="code"><figcaption>say the policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the policy in code"><code>wallcron.Options{Gap: wallcron.GapShiftForward}</code></pre></figure>
+          <figure class="code"><figcaption>say the gap policy in code</figcaption><pre tabindex="0" role="region" aria-label="Code: say the gap policy in code"><code>wallcron.Options{Gap: wallcron.GapShiftForward}</code></pre></figure>
           <p>And note what shift forward means precisely, because libraries differ here too. Some shift to the transition instant itself, so 02:15 and 02:45 both land at 03:00, collapsing two jobs into one moment and losing their order. Shifting by the length of the gap keeps them apart: 03:15 and 03:45. Small detail. Exactly the kind that only shows up in production, once a year, at 3am, which is when all of this shows up.</p>
           <figure class="diagram" tabindex="0" data-motion="gap" aria-label="Scrollable diagram: on spring-forward day 02:30 never occurs, so a job can skip that day, shift forward to 03:30, or shift backward to 01:30">
 <svg viewBox="0 0 680 252" role="img" aria-labelledby="d2t d2d">
@@ -146,14 +146,14 @@
 <text class="svg-label svg-muted-text" x="520" y="28" text-anchor="middle">03:00</text>
 <text class="svg-label svg-muted-text" x="630" y="28" text-anchor="middle">04:00</text>
 <path class="svg-line svg-dashed" d="M190 38v190M300 38v190M520 38v190M630 38v190"/>
-<g class="svg-box svg-dim"><rect x="355" y="38" width="110" height="190" rx="8"/></g>
+<g class="svg-box svg-dim"><rect x="410" y="38" width="110" height="190" rx="8"/></g>
 <g class="svg-box gap-step"><rect x="8" y="58" width="150" height="40" rx="8"/><text x="83" y="83" text-anchor="middle">skip</text></g>
-<path class="svg-line gap-line gap-line-a" d="M190 78h165"/>
-<text class="svg-label gap-label gap-label-a" x="365" y="70">02:30 has no instant</text>
+<path class="svg-line gap-line gap-line-a" d="M190 78h220"/>
+<text class="svg-label gap-label gap-label-a" x="420" y="70">02:30 has no instant</text>
 <text class="svg-label svg-muted-text gap-status gap-status-a" x="672" y="70" text-anchor="end">no run that day</text>
 <g class="svg-box gap-step"><rect x="8" y="118" width="150" height="40" rx="8"/><text x="83" y="143" text-anchor="middle">shift forward</text></g>
 <path class="svg-line svg-accent-line gap-line gap-line-b" d="M190 138h385"/>
-<text class="svg-label gap-label gap-label-b" x="585" y="130">● 03:30</text>
+<text class="svg-label gap-label gap-label-b" x="540" y="156">● 03:30</text>
 <text class="svg-label svg-muted-text gap-status gap-status-b" x="672" y="130" text-anchor="end">late, by gap length</text>
 <g class="svg-box gap-step"><rect x="8" y="178" width="150" height="40" rx="8"/><text x="83" y="203" text-anchor="middle">shift backward</text></g>
 <path class="svg-line gap-line gap-line-c" d="M190 198h165"/>
