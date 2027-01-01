@@ -216,7 +216,7 @@ nav a.nav-current { color: var(--strong); }
 .post h2 { font-size: 1.25rem; letter-spacing: -.025em; margin: 2.75rem 0 1rem; }
 .post p { margin-bottom: 1.125rem; }
 .post strong { color: var(--strong); font-weight: 600; }
-.post code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: .875em; background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+.post code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: .875em; background: var(--code-bg); padding: .08em .22em; margin-inline: -.04em; border-radius: 4px; }
 .post-list { margin: 0 0 1.125rem; padding-left: 1.1rem; }
 .post-list li { margin-bottom: .5rem; padding-left: .15rem; }
 .post-list li::marker { color: var(--muted); }
@@ -229,7 +229,7 @@ figure.code, figure.diagram { margin: 1.75rem 0; }
 figure.code figcaption, figure.diagram figcaption { color: var(--muted); font-size: .8125rem; margin-top: .625rem; }
 figure.code figcaption { margin: 0 0 .5rem; }
 figure.code pre { margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.125rem; overflow-x: auto; }
-figure.code code { background: none; padding: 0; border-radius: 0; font-size: .8125rem; line-height: 1.7; color: var(--text); }
+figure.code code { background: none; padding: 0; margin: 0; border-radius: 0; font-size: .8125rem; line-height: 1.7; color: var(--text); }
 .tok-k { color: var(--accent); font-weight: 600; }
 .tok-s { color: var(--strong); }
 .tok-n { color: var(--accent); }
@@ -238,7 +238,7 @@ figure.code code { background: none; padding: 0; border-radius: 0; font-size: .8
 figure.diagram { border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.125rem .875rem; background: var(--background); }
 figure.diagram { overflow-x: auto; }
 figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block; }
-.svg-box rect, .svg-table rect { fill: var(--code-bg); stroke: var(--border); }
+.svg-box rect, .svg-table rect { fill: var(--code-bg); stroke: color-mix(in srgb, var(--muted) 80%, transparent); }
 .svg-table path { stroke: var(--border); fill: none; }
 .svg-box text, .svg-table text { fill: var(--strong); font: 500 14px var(--font); stroke: none; }
 .svg-table-head { fill: var(--code-muted) !important; font-size: 12px !important; letter-spacing: .04em; }
@@ -268,6 +268,23 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 }
 @media (max-width: 380px) {
   nav { gap: .45rem; font-size: .75rem; }
+}
+
+/* Diagrams drawn at a narrow viewBox scale to the column instead of
+   scrolling sideways, so nothing is clipped on mobile and the caption
+   stays put under the figure. */
+figure.diagram-fit { overflow: visible; }
+figure.diagram-fit svg { min-width: 0; max-width: 27rem; margin-inline: auto; }
+@media (max-width: 640px) {
+  /* All three columns visible: fixed layout with wrapping beats a
+     hidden third column behind an unhinted horizontal scroll. */
+  .post-table { min-width: 0; table-layout: fixed; font-size: .8125rem; }
+  .post-table th, .post-table td { padding: .625rem .5rem; overflow-wrap: break-word; }
+  .post-table th:nth-child(1), .post-table td:nth-child(1) { width: 34%; }
+  .post-table th:nth-child(2), .post-table td:nth-child(2) { width: 36%; }
+  .post-table th:nth-child(3), .post-table td:nth-child(3) { width: 30%; }
+  figure.code pre { padding: .875rem; }
+  figure.code code { font-size: .75rem; }
 }
 
 /* Reading progress on post pages: a thin accent bar at the very top,
