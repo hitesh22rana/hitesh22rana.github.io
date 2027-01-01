@@ -220,6 +220,11 @@ nav a.nav-current { color: var(--strong); }
 .post-list { margin: 0 0 1.125rem; padding-left: 1.1rem; }
 .post-list li { margin-bottom: .5rem; padding-left: .15rem; }
 .post-list li::marker { color: var(--muted); }
+.post-table-wrap { margin: 1.75rem 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.post-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .875rem; line-height: 1.55; }
+.post-table th, .post-table td { padding: .75rem .875rem; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+.post-table thead th { border-top: 0; background: var(--code-bg); color: var(--code-muted); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.post-table tbody th { color: var(--strong); font-weight: 550; }
 figure.code, figure.diagram { margin: 1.75rem 0; }
 figure.code figcaption, figure.diagram figcaption { color: var(--muted); font-size: .8125rem; margin-top: .625rem; }
 figure.code figcaption { margin: 0 0 .5rem; }
@@ -250,8 +255,8 @@ figure.diagram svg { width: 100%; min-width: 600px; height: auto; display: block
 .svg-arrow { fill: var(--muted); stroke: none; }
 @media print {
   :root, :root[data-theme], :root:not([data-theme="light"]) { color-scheme: light; --background: #fff; --text: #30302e; --strong: #20201e; --muted: #706f69; --border: #e2e0d9; --accent: #9a542e; --code-bg: #f3f1ea; --code-muted: #66655e; }
-  .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow, .ack-step, .ack-label, .ack-status, .ack-arrow, .bound-step, .bound-label, .bound-status, .bound-arrow, .ruler-step, .ruler-label, .limit-step, .limit-label, .limit-status, .limit-arrow, .copies-step, .copies-label, .copies-status, .pointer-step, .pointer-label, .pointer-status, .pointer-arrow, .fold-step, .fold-label, .fold-status, .gap-step, .gap-label, .gap-status { opacity: 1 !important; visibility: visible !important; }
-  .claim-line, .stall-line, .wal-line, .ack-line, .bound-line, .ruler-line, .limit-line, .copies-line, .pointer-line, .fold-line, .gap-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
+  .claim-worker, .claim-label, .claim-status, .claim-arrow, .stall-step, .stall-label, .stall-status, .stall-arrow, .wal-step, .wal-arrow, .ack-step, .ack-label, .ack-status, .ack-arrow, .bound-step, .bound-label, .bound-status, .bound-arrow, .ruler-step, .ruler-label, .limit-step, .limit-label, .limit-status, .limit-arrow, .copies-step, .copies-label, .copies-status, .pointer-step, .pointer-label, .pointer-status, .pointer-arrow, .fold-step, .fold-label, .fold-status, .gap-step, .gap-label, .gap-status, .engine-step, .engine-label, .engine-status { opacity: 1 !important; visibility: visible !important; }
+  .claim-line, .stall-line, .wal-line, .ack-line, .bound-line, .ruler-line, .limit-line, .copies-line, .pointer-line, .fold-line, .gap-line, .engine-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; visibility: visible !important; }
   .claim-line-c, .stall-line-c, .ack-line-b, .limit-line-c { stroke-dasharray: 5 5 !important; }
   header, .intro > h1, .intro > p, .intro .social-links, .section-heading, .post > *, .blog-list > li, .projects > li, .experience > li, .company, .open-source, .more-link, footer { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 }

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.">
+    <meta name="author" content="Hitesh Rana">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-q/q+lJ8zT8Z2i1b2WK2QH0CCVkUEITOOnLd+sIaMGhM='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="canonical" href="https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="One engine, two runtimes | Hitesh Rana">
+    <meta property="og:description" content="When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.">
+    <meta property="og:url" content="https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/">
+    <meta property="og:site_name" content="Hitesh Rana">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One engine, two runtimes | Hitesh Rana">
+    <meta name="twitter:description" content="When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.">
+    <meta name="twitter:image" content="https://hitesh22rana.github.io/social-preview.png">
+    <meta name="twitter:image:alt" content="Hitesh Rana, backend engineer. Distributed systems, databases, and developer tools. Bunny mascot in the corner.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="alternate" type="application/rss+xml" title="Hitesh Rana" href="../../feed.xml">
+    <link rel="describedby" href="../../llms.txt" type="text/plain">
+    <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    <link rel="stylesheet" href="../../style.css?v=b3ca84c1">
+    <script src="../../theme.js?v=c0b01b46"></script>
+    <script src="../../gsap.min.js?v=96c01b81" defer></script>
+    <script src="../../motion.js?v=9f41bb2a" defer></script>
+    <meta property="article:published_time" content="2027-01-01">
+    <meta property="article:author" content="Hitesh Rana">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "One engine, two runtimes",
+  "description": "When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.",
+  "datePublished": "2027-01-01",
+  "author": { "@type": "Person", "@id": "https://hitesh22rana.github.io/#person", "name": "Hitesh Rana", "url": "https://hitesh22rana.github.io/" },
+  "mainEntityOfPage": "https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/"
+}</script>
+    <title>One engine, two runtimes | Hitesh Rana</title>
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <nav aria-label="Main navigation">
+          <a href="../../#about">about</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#work">work</a>
+          <a href="../../#experiments">experiments</a>
+          <a href="../../#writings" class="nav-current">blogs</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <article class="post">
+          <p class="post-meta"><time datetime="2027-01-01">1 Jan 2027</time><span class="meta-sep" aria-hidden="true"> · </span><span>10 min read</span></p>
+          <h1>One engine, two runtimes</h1>
+          <p class="lede">When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.</p>
+
+          <p># One engine, two runtimes</p>
+          <p>You fill in a form. As you type, a preview updates underneath: this discount applies, this schedule runs next on Tuesday at 09:00, this total comes to 1,240. Everything looks right. You press save.</p>
+          <p>The server says no. Or worse, it says yes and stores something slightly different from what the preview promised. The total is 1,241. The next run is Monday. Now the confirmation screen contradicts the screen before it.</p>
+          <p>Nobody wrote a bug on purpose. The same rule simply exists twice: once in the browser, so the interface can respond instantly, and once on the server, because the server has to be right. Two implementations of "the same" logic. Given enough time and enough edge cases, they stop being the same.</p>
+          <p>Validation, pricing, permission checks, scheduling previews, formatting rules that carry meaning. Anywhere the user needs an answer before they commit, and the server needs the same answer when they do, this shape appears. There is an option teams reach for less often than they should: do not reimplement the engine at all. Compile the one you already have to WebAssembly, and run it in the browser too.</p>
+          <h2>Why the copy always drifts</h2>
+          <p>The first copy is usually faithful. Someone reads the server code and translates it function by function. Tests pass. Shared fixtures pass. For a while, the two agree on everything anyone checks.</p>
+          <p>The problem is what that covers. Semantics do not live on the happy path. They live in the corners: how a price rounds when it lands exactly on a half, whether a monthly schedule anchored on the 31st skips February or clamps to the 28th, what a permission check does when a role is inherited through two paths, which offset applies on the one morning a year when the clocks change. The server has answers to all of these, some deliberate, some accidental, all load-bearing once data depends on them. The browser copy has answers too. They are just not guaranteed to match, because nobody wrote the corners down. They were implied by the code.</p>
+          <p>Shared tests help, and you should have them anyway. But fixtures only prove agreement on cases someone thought to write down. Drift shows up in the case nobody thought of, which is exactly the case a user eventually finds. Drift is also about change: every rule change now lands twice, in two languages and two reviews, ideally in the same release. Ship the frontend a day before the backend and the preview is confidently wrong in a way that looks like a server bug.</p>
+          <p>There is a quieter cost. Once a team knows the preview can disagree, they design around it: vaguer copy, fewer previews, "final amount calculated at checkout". The interface gets worse to protect against a disagreement that was never inevitable.</p>
+          <h2>The four options, honestly</h2>
+          <div class="post-table-wrap" tabindex="0" role="region" aria-label="Table: the four options compared">
+<table class="post-table">
+<thead><tr><th scope="col">Option</th><th scope="col">What you get</th><th scope="col">What it costs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reimplement in TypeScript</th><td>Instant, offline, no payload</td><td>Two engines, permanent drift risk</td></tr>
+<tr><th scope="row">Server preview API</th><td>Exact deployed behaviour</td><td>Requests as you type, latency, availability</td></tr>
+<tr><th scope="row">Generated SDK</th><td>Shared types and contracts</td><td>Behaviour still reimplemented by hand</td></tr>
+<tr><th scope="row">Same engine in WebAssembly</th><td>One implementation, instant in the browser</td><td>Bundle size, a bridge to maintain</td></tr>
+</tbody>
+</table>
+</div>
+          <p>Duplicating in TypeScript is the default because it is fastest to start. For a small, stable rule, a password hint or a character count, it is genuinely fine. The mistake is using it where the edge cases are the product. Then the copy is not a shortcut. It is a second product.</p>
+          <p>A preview API is what people reach for when they get serious about correctness, and sometimes it is exactly right. If the preview must reflect the precise deployed server, including configuration, feature flags and data the browser should never see, ask the server. If the rule depends on secrets, or on a dataset too large to ship, ask the server. No browser cleverness replaces that.</p>
+          <p>But notice what it does to the interaction. Typing becomes a stream of network round trips. You debounce, show spinners, and handle the response that arrives after the user has typed past it. On a slow connection the preview lags behind the form, and a lagging preview is barely better than none. Availability couples too: if the preview endpoint is down or slow, the form still has to work, so you write fallback behaviour anyway. You have also built a new API surface needing auth, versioning and abuse protection, purely so the interface can say what will happen when the user presses the button next to it.</p>
+          <p>A generated SDK, from OpenAPI or a schema, shares the contract: field names, types, enums, what a request looks like. Valuable, and probably worth doing regardless. But a contract is not behaviour. Knowing a schedule has a timezone field does not tell the browser when it next fires. The interesting logic still gets written by hand, next to the generated types. Generation moves the drift. It does not remove it.</p>
+          <p>Which leaves the fourth option: take the engine that already decides these questions on the server, compile it to WebAssembly, and run that exact code in the browser. Not a port. The same source, a different target.</p>
+          <h2>How the WebAssembly version works</h2>
+          <p>You do not port your application. You carve out the pure part, inputs in and answers out, with no database or network inside, and compile only that.</p>
+          <figure class="diagram" tabindex="0" data-motion="engine" aria-label="Scrollable diagram: the engine version declared in go.mod is extracted at build time, one engine is built from it, and that same engine runs in the server process deciding on save and, through a thin consumer-side bridge, in a browser worker previewing as you type">
+<svg viewBox="0 0 680 308" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">One engine, two runtimes</title>
+<desc id="d1d">The backend go.mod declares the engine version. That version is extracted at build time to build one engine, which runs in the server process as the authority on save and in a browser worker, behind a thin consumer-side bridge, as an advisory preview.</desc>
+<g class="svg-box engine-step"><rect x="185" y="8" width="310" height="46" rx="8"/><text x="340" y="29" text-anchor="middle">go.mod</text><text class="svg-sub" x="340" y="46" text-anchor="middle">require engine vX.Y.Z</text></g>
+<path class="svg-line svg-accent-line engine-line" d="M340 54v30"/>
+<path class="svg-arrow engine-label engine-label-a" d="M335 84h10l-5 8z"/>
+<text class="svg-label svg-muted-text engine-label engine-label-a" x="352" y="76">extracted at build time</text>
+<g class="svg-box svg-accent-box engine-step"><rect x="205" y="92" width="270" height="50" rx="8"/><text x="340" y="114" text-anchor="middle">one engine, one version</text><text class="svg-sub" x="340" y="132" text-anchor="middle">same source, no copy to drift</text></g>
+<path class="svg-line engine-line" d="M340 142v22H170v34"/>
+<path class="svg-arrow engine-label engine-label-c" d="M165 198h10l-5 8z"/>
+<path class="svg-line engine-line" d="M340 164h170v34"/>
+<path class="svg-arrow engine-label engine-label-d" d="M505 198h10l-5 8z"/>
+<text class="svg-label svg-muted-text engine-label engine-label-d" x="510" y="188" text-anchor="middle">thin bridge, consumer side</text>
+<g class="svg-box engine-step"><rect x="40" y="206" width="260" height="54" rx="8"/><text x="170" y="229" text-anchor="middle">server process</text><text class="svg-sub" x="170" y="248" text-anchor="middle">decides on save</text></g>
+<g class="svg-box engine-step"><rect x="380" y="206" width="260" height="54" rx="8"/><text x="510" y="229" text-anchor="middle">browser worker</text><text class="svg-sub" x="510" y="248" text-anchor="middle">previews as you type</text></g>
+<text class="svg-label svg-muted-text engine-status engine-status-c" x="170" y="286" text-anchor="middle">authoritative</text>
+<text class="svg-label svg-muted-text engine-status engine-status-d" x="510" y="286" text-anchor="middle">advisory preview</text>
+</svg>
+<figcaption>One version, declared once in go.mod and extracted at build time. The same engine decides on the server and previews in a browser worker, behind a thin bridge on the consumer side.</figcaption>
+</figure>
+          <p>Around it sits a thin bridge, and the bridge belongs on the consumer side, in the app embedding the engine, not inside the engine itself. The engine should not know it is running in a browser. The bridge exposes a few functions, something like "given this expression, this timezone and this moment, return the next few occurrences", and translates between JavaScript values and whatever the engine speaks. Keep that surface tiny. Every exposed function is one you maintain across two runtimes.</p>
+          <p>Run it in a web worker, not on the main thread. Computing a preview is fast, but "fast" on a busy page is how you get jank, and some inputs are pathological by design. A worker keeps the interface responsive while a preview computes, gives you a clean async boundary, and lets you ignore replies that arrive out of order. A pathological input can still occupy the worker itself, so latest-request-wins, or terminating and restarting the worker, is worth deciding up front. It also loads lazily: only screens that need a preview pay for it, when the screen opens, not when the app boots.</p>
+          <p>Now the honest cost: size. A compiled engine is not small. In the case at the end of this post, the bundle is about 1.4 MB gzipped. What makes that acceptable is how it is served. The filename carries a content hash, so it can be cached hard, effectively forever, and a new version is a new URL rather than a cache invalidation problem. The first visit to that screen pays the download. Later visits mostly do not. For a core workflow users live in, that trade is usually worth it. For a page where every kilobyte is fought over, it is not, but such a page rarely needs an engine.</p>
+          <p>One practical note: your Content Security Policy has to allow it. WebAssembly compilation generally needs the right <code>script-src</code> allowance, typically <code>'wasm-unsafe-eval'</code>. Small and scoped, but exactly the kind of thing that surfaces late in a staging environment stricter than your laptop. Check it early.</p>
+          <h2>The timezone data lesson</h2>
+          <p>On a server, timezone rules typically come from zone files on disk, or from data embedded in the server binary. The browser gives your compiled engine no such filesystem to read. So the data has to travel inside the binary, embedded at build time, ideally the same data the server uses, because pinning the engine version does not pin the timezone data. Forget that step and the engine works in your tests, where the host quietly supplies the data, and fails in the browser. It is a neat example of a whole class of WebAssembly surprises: things your code assumed the operating system provides, which the sandbox does not.</p>
+          <p>The second half is subtler. Once the engine computes an occurrence, how do you display it? The tempting answer is to hand the instant to the browser's built-in internationalisation APIs and let them format it in the target zone. The browser knows the zone name. Surely it knows the rules.</p>
+          <p>Mostly. But browsers and operating systems update timezone data on their own schedules, and governments change the rules. Paraguay moved to permanent daylight saving time, and a browser carrying older transition data will format an instant in America/Asuncion using rules that no longer exist. The engine, with current embedded data, computes 09:00. On a date where the old rules would have fallen back to standard time, the browser renders that same instant as 08:00. The preview is wrong by an hour, and the engine was right all along. You reintroduced drift at the rendering step, after eliminating it at the computing step.</p>
+          <p>The fix is to let the engine own the answer end to end. Return not just the instant, but the wall-clock reading and the offset used, and render those. The browser formats a string. It does not reinterpret the moment. When two systems both claim to know a fact, one has to be the authority, and you already chose which when you compiled it.</p>
+          <p>That rendering trap is the same territory as <a href="../the-hour-that-happens-twice/">The hour that happens twice</a>, seen from the other side. There, the question is what a schedule means when the wall clock repeats or skips an hour. Here, it is who gets to answer that question in the browser, and the answer is the engine that will answer it again on the server.</p>
+          <h2>One version, extracted, not pinned twice</h2>
+          <p>There is an obvious way for this to quietly fail: the browser ships engine version A, the server runs version B, and the disagreement returns, harder to see because everyone believes it was solved.</p>
+          <p>So the version comes from one place. In a Go backend, that is <code>go.mod</code>, which already declares which engine version the server depends on. The frontend build reads that declaration and builds exactly that version:</p>
+          <figure class="code"><figcaption>the version is extracted, not pinned twice</figcaption><pre tabindex="0" role="region" aria-label="Code: the version is extracted, not pinned twice"><code>backend/go.mod    require example.com/engine vX.Y.Z
+       |
+       v   extracted at build time, never typed by hand
+frontend build    compiles engine vX.Y.Z to WebAssembly</code></pre></figure>
+          <p>What matters is what is absent: no second pin in a frontend config for someone to forget during a backend upgrade. Upgrading is one change in one file, and the browser artifact follows. If extraction fails, the build fails loudly. A build that cannot prove which engine it embedded should not produce a preview anyone trusts. The same principle holds in any stack: a lockfile or manifest you already trust, with the browser build derived from it. Derivation beats discipline, because discipline has weekends off.</p>
+          <h2>Advisory preview, authoritative server</h2>
+          <p>None of this changes who is in charge. The preview is advisory. The server validates again on save, with the same engine, and its answer counts. That covers the honest cases too: a wrong device clock, a tab open through a deploy, a cached engine one version behind a server that just shipped.</p>
+          <p>Design for the preview being unavailable. The worker might fail to load, the bundle might be blocked, an old browser might not cooperate. The form should still work and saving should still be allowed, because the server checks everything anyway. Show a quiet loading state while the engine arrives. If it never arrives, show no preview rather than a guessed one.</p>
+          <p>What you should not keep is a small TypeScript fallback engine for those moments. It feels responsible, but it is the original problem in a hi-vis vest: the least tested, least updated copy of the logic, answering at the exact moment things are already going wrong. A missing preview is honest. A wrong preview is a lie with good intentions.</p>
+          <h2>What stays in TypeScript</h2>
+          <p>This does not delete your frontend code. Presentation stays: labels, help text, presets like "weekdays at nine", how errors are phrased for a human. Synchronous schema checks stay too: this field is required, that one is a number, this string is too long. Those are the interface doing its job instantly, before any worker wakes up.</p>
+          <p>What shrinks is the duplicated judgement, the part where reasonable people reading the same specification would implement different answers. That now exists once. The frontend keeps everything that makes the screen good, and stops re-deciding questions the server already decided.</p>
+          <h2>A checklist before you choose</h2>
+          <ul class="post-list"><li>Does the rule have edge cases where two careful implementations would disagree? If it is genuinely trivial, duplicate it and move on.</li><li>Must the preview reflect deployed configuration, secrets, or data too large to ship? If yes, use a preview API. That is what it is for.</li><li>Is the logic pure, or can a pure core be carved out cleanly?</li><li>Can the screen afford a lazily loaded, hard-cached bundle, paid once?</li><li>Can you derive the browser build's version from the backend's own dependency declaration, so the two cannot silently diverge?</li><li>Does your Content Security Policy allow WebAssembly, checked somewhere that resembles production?</li><li>When the preview cannot load, does the form still save, with no fallback copy waiting in the wings?</li></ul>
+          <p>If most of those land the right way, one engine in two runtimes is not exotic. It is the boring option, in the best sense: implementation drift disappears rather than merely becoming unlikely, because only one implementation remains. Version, clock and data skew can still make a preview stale, which is why the server stays authoritative.</p>
+          <h2>Where I am using it</h2>
+          <p>This is the shape I have built for <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a>, the job scheduler I have been building. Its dashboard previews the next runs of a schedule before saving, and that preview has to mean what the server will mean later, timezone transitions included. In that change, the preview compiles <a href="https://github.com/hitesh22rana/wallcron">wallcron</a>, the cron engine <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a> runs on the server, to WebAssembly in a lazy worker. The version is extracted from the backend <code>go.mod</code>, timezone data is embedded in the binary, and occurrences render from the engine's own offset rather than the browser's rules.</p>
+          <p>That change has merged. It was tested in a real browser and went through external review before landing, and I will not claim it is live or that anyone is using it, because <a href="https://github.com/hitesh22rana/chronoverse">Chronoverse</a> has no deployment yet. But the shape already feels right, mostly because of what it deletes: there is no second cron implementation in the dashboard to keep honest, and the TypeScript occurrence engine that used to live there is deleted outright.</p>
+          <p>That is the whole argument. When browser and server must agree, the strongest guarantee is not a better process for keeping two implementations in sync. It is having one implementation, and letting it run in both places.</p>
+        </article>
+      </main>
+      <footer>
+        <span>© Hitesh Rana</span>
+        <ul class="social-links" aria-label="Social links and RSS feed">
+            <li><a href="https://github.com/hitesh22rana" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg></a></li>
+            <li><a href="https://www.linkedin.com/in/hitesh22rana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a></li>
+            <li><a href="mailto:hitesh22rana@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-mail"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" />
+</svg></a></li>
+            <li><a href="../../resume.pdf" aria-label="Resume (PDF)" title="Resume (PDF)"><svg aria-hidden="true" focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg></a></li>
+            <li><a href="../../feed.xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/></svg></a></li>
+          </ul>
+      </footer>
+    </div>
+  </body>
+</html>
