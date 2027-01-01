@@ -8,6 +8,13 @@
     <atom:link href="https://hitesh22rana.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <!-- posts:begin blog items generated from posts.json by generate-posts.mjs; hand-written items here are kept and sorted by date -->
     <item>
+      <title>One engine, two runtimes</title>
+      <link>https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/</link>
+      <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0530</pubDate>
+      <description>When the browser preview and the server disagree, the bug is usually not in either one. Compile the one engine you already have to WebAssembly and run it in both places instead of keeping a copy in sync.</description>
+    </item>
+    <item>
       <title>The hour that happens twice</title>
       <link>https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/</link>
       <guid isPermaLink="true">https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/</guid>

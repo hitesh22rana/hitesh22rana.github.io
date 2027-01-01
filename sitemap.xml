@@ -2,12 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hitesh22rana.github.io/</loc></url>
   <!-- posts:begin generated from posts.json by generate-posts.mjs, do not edit by hand -->
-  <url><loc>https://hitesh22rana.github.io/blogs/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://hitesh22rana.github.io/blogs/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/postgres-is-a-queue-until-it-isnt/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/replication-slots-will-eat-your-disk/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/exactly-once-is-a-composition-not-a-feature/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/length-is-a-unit-not-a-number/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/shipped-is-not-the-same-as-running/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://hitesh22rana.github.io/blogs/the-hour-that-happens-twice/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://hitesh22rana.github.io/blogs/one-engine-two-runtimes/</loc><lastmod>2027-01-01</lastmod></url>
   <!-- posts:end -->
 </urlset>
