@@ -285,6 +285,8 @@
     '.fold-step', '.fold-line', '.fold-label, .fold-status');
   animateDiagram(document.querySelector('figure[data-motion="gap"]'),
     '.gap-step', '.gap-line', '.gap-label, .gap-status');
+  animateDiagram(document.querySelector('figure[data-motion="engine"]'),
+    '.engine-step', '.engine-line', '.engine-label, .engine-status');
 
   // Theme toggle bounce, timed with the circular reveal in theme.js.
   document.getElementById('theme-toggle')?.addEventListener('click', () => {

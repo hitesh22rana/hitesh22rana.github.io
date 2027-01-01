@@ -1,5 +1,14 @@
 [
   {
+    "slug": "one-engine-two-runtimes",
+    "title": "One engine, two runtimes",
+    "date": "2027-01-01",
+    "readMinutes": 10,
+    "summary": "When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.",
+    "feedDescription": "When the browser preview and the server disagree, the bug is usually not in either one. Compile the one engine you already have to WebAssembly and run it in both places instead of keeping a copy in sync.",
+    "llmsDescription": "When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule. Covers why copies drift, the four options honestly, running the same engine in WebAssembly in a lazy browser worker behind a consumer-side bridge, embedded timezone data and rendering from the engine offset, extracting the version from go.mod instead of pinning twice, and keeping the preview advisory while the server stays authoritative, with Chronoverse and wallcron as the worked example."
+  },
+  {
     "slug": "the-hour-that-happens-twice",
     "title": "The hour that happens twice",
     "date": "2026-12-29",
