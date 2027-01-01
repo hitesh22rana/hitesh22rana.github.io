@@ -30,7 +30,7 @@
     <link rel="alternate" href="../../llms-full.txt" type="text/markdown" title="Portfolio in Markdown">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="preload" href="../../fonts/Geist.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
-    <link rel="stylesheet" href="../../style.css?v=b3ca84c1">
+    <link rel="stylesheet" href="../../style.css?v=1eb087a7">
     <script src="../../theme.js?v=c0b01b46"></script>
     <script src="../../gsap.min.js?v=96c01b81" defer></script>
     <script src="../../motion.js?v=95050eef" defer></script>
@@ -71,7 +71,6 @@
           <h1>One engine, two runtimes</h1>
           <p class="lede">When the browser preview and the server disagree, the bug is usually not in either one. It is that you have two implementations of the same rule, and they were never going to stay the same.</p>
 
-          <p># One engine, two runtimes</p>
           <p>You fill in a form. As you type, a preview updates underneath: this discount applies, this schedule runs next on Tuesday at 09:00, this total comes to 1,240. Everything looks right. You press save.</p>
           <p>The server says no. Or worse, it says yes and stores something slightly different from what the preview promised. The total is 1,241. The next run is Monday. Now the confirmation screen contradicts the screen before it.</p>
           <p>Nobody wrote a bug on purpose. The same rule simply exists twice: once in the browser, so the interface can respond instantly, and once on the server, because the server has to be right. Two implementations of "the same" logic. Given enough time and enough edge cases, they stop being the same.</p>
@@ -82,7 +81,7 @@
           <p>Shared tests help, and you should have them anyway. But fixtures only prove agreement on cases someone thought to write down. Drift shows up in the case nobody thought of, which is exactly the case a user eventually finds. Drift is also about change: every rule change now lands twice, in two languages and two reviews, ideally in the same release. Ship the frontend a day before the backend and the preview is confidently wrong in a way that looks like a server bug.</p>
           <p>There is a quieter cost. Once a team knows the preview can disagree, they design around it: vaguer copy, fewer previews, "final amount calculated at checkout". The interface gets worse to protect against a disagreement that was never inevitable.</p>
           <h2>The four options, honestly</h2>
-          <div class="post-table-wrap" tabindex="0" role="region" aria-label="Table: the four options compared">
+          <div class="post-table-wrap">
 <table class="post-table">
 <thead><tr><th scope="col">Option</th><th scope="col">What you get</th><th scope="col">What it costs</th></tr></thead>
 <tbody>
@@ -100,24 +99,25 @@
           <p>Which leaves the fourth option: take the engine that already decides these questions on the server, compile it to WebAssembly, and run that exact code in the browser. Not a port. The same source, a different target.</p>
           <h2>How the WebAssembly version works</h2>
           <p>You do not port your application. You carve out the pure part, inputs in and answers out, with no database or network inside, and compile only that.</p>
-          <figure class="diagram" tabindex="0" data-motion="engine" aria-label="Scrollable diagram: the engine version declared in go.mod is extracted at build time, one engine is built from it, and that same engine runs in the server process deciding on save and, through a thin consumer-side bridge, in a browser worker previewing as you type">
-<svg viewBox="0 0 680 308" role="img" aria-labelledby="d1t d1d">
+          <figure class="diagram diagram-fit" data-motion="engine" aria-label="Diagram: the engine version declared in go.mod is extracted at build time, one engine is built from it, and that same engine runs in the server process deciding on save and, through a thin consumer-side bridge, in a browser worker previewing as you type">
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="d1t d1d">
 <title id="d1t">One engine, two runtimes</title>
 <desc id="d1d">The backend go.mod declares the engine version. That version is extracted at build time to build one engine, which runs in the server process as the authority on save and in a browser worker, behind a thin consumer-side bridge, as an advisory preview.</desc>
-<g class="svg-box engine-step"><rect x="185" y="8" width="310" height="46" rx="8"/><text x="340" y="29" text-anchor="middle">go.mod</text><text class="svg-sub" x="340" y="46" text-anchor="middle">require engine vX.Y.Z</text></g>
-<path class="svg-line svg-accent-line engine-line" d="M340 54v30"/>
-<path class="svg-arrow engine-label engine-label-a" d="M335 84h10l-5 8z"/>
-<text class="svg-label svg-muted-text engine-label engine-label-a" x="352" y="76">extracted at build time</text>
-<g class="svg-box svg-accent-box engine-step"><rect x="205" y="92" width="270" height="50" rx="8"/><text x="340" y="114" text-anchor="middle">one engine, one version</text><text class="svg-sub" x="340" y="132" text-anchor="middle">same source, no copy to drift</text></g>
-<path class="svg-line engine-line" d="M340 142v22H170v34"/>
-<path class="svg-arrow engine-label engine-label-c" d="M165 198h10l-5 8z"/>
-<path class="svg-line engine-line" d="M340 164h170v34"/>
-<path class="svg-arrow engine-label engine-label-d" d="M505 198h10l-5 8z"/>
-<text class="svg-label svg-muted-text engine-label engine-label-d" x="510" y="188" text-anchor="middle">thin bridge, consumer side</text>
-<g class="svg-box engine-step"><rect x="40" y="206" width="260" height="54" rx="8"/><text x="170" y="229" text-anchor="middle">server process</text><text class="svg-sub" x="170" y="248" text-anchor="middle">decides on save</text></g>
-<g class="svg-box engine-step"><rect x="380" y="206" width="260" height="54" rx="8"/><text x="510" y="229" text-anchor="middle">browser worker</text><text class="svg-sub" x="510" y="248" text-anchor="middle">previews as you type</text></g>
-<text class="svg-label svg-muted-text engine-status engine-status-c" x="170" y="286" text-anchor="middle">authoritative</text>
-<text class="svg-label svg-muted-text engine-status engine-status-d" x="510" y="286" text-anchor="middle">advisory preview</text>
+<g class="svg-box engine-step"><rect x="55" y="8" width="250" height="46" rx="8"/><text x="180" y="29" text-anchor="middle">go.mod</text><text class="svg-sub" x="180" y="46" text-anchor="middle">require engine vX.Y.Z</text></g>
+<path class="svg-line svg-accent-line engine-line" d="M180 54v28"/>
+<path class="svg-arrow engine-label engine-label-a" d="M175 82h10l-5 8z"/>
+<text class="svg-label svg-muted-text engine-label engine-label-a" x="192" y="74">extracted at build time</text>
+<g class="svg-box svg-accent-box engine-step"><rect x="55" y="90" width="250" height="50" rx="8"/><text x="180" y="112" text-anchor="middle">one engine, one version</text><text class="svg-sub" x="180" y="130" text-anchor="middle">same source, no copy to drift</text></g>
+<path class="svg-line engine-line" d="M180 140v20H88v36"/>
+<path class="svg-arrow engine-label engine-label-c" d="M83 196h10l-5 8z"/>
+<path class="svg-line engine-line" d="M180 160h92v36"/>
+<path class="svg-arrow engine-label engine-label-d" d="M267 196h10l-5 8z"/>
+<text class="svg-label svg-muted-text engine-label engine-label-d" x="264" y="172" text-anchor="end">thin bridge,</text>
+<text class="svg-label svg-muted-text engine-label engine-label-d" x="264" y="188" text-anchor="end">consumer side</text>
+<g class="svg-box engine-step"><rect x="8" y="204" width="160" height="56" rx="8"/><text x="88" y="228" text-anchor="middle">server process</text><text class="svg-sub" x="88" y="247" text-anchor="middle">decides on save</text></g>
+<g class="svg-box engine-step"><rect x="192" y="204" width="160" height="56" rx="8"/><text x="272" y="228" text-anchor="middle">browser worker</text><text class="svg-sub" x="272" y="247" text-anchor="middle">previews as you type</text></g>
+<text class="svg-label svg-muted-text engine-status engine-status-c" x="88" y="286" text-anchor="middle">authoritative</text>
+<text class="svg-label svg-muted-text engine-status engine-status-d" x="272" y="286" text-anchor="middle">advisory preview</text>
 </svg>
 <figcaption>One version, declared once in go.mod and extracted at build time. The same engine decides on the server and previews in a browser worker, behind a thin bridge on the consumer side.</figcaption>
 </figure>
@@ -134,10 +134,14 @@
           <h2>One version, extracted, not pinned twice</h2>
           <p>There is an obvious way for this to quietly fail: the browser ships engine version A, the server runs version B, and the disagreement returns, harder to see because everyone believes it was solved.</p>
           <p>So the version comes from one place. In a Go backend, that is <code>go.mod</code>, which already declares which engine version the server depends on. The frontend build reads that declaration and builds exactly that version:</p>
-          <figure class="code"><figcaption>the version is extracted, not pinned twice</figcaption><pre tabindex="0" role="region" aria-label="Code: the version is extracted, not pinned twice"><code>backend/go.mod    require example.com/engine vX.Y.Z
+          <figure class="code"><figcaption>the version is extracted, not pinned twice</figcaption><pre tabindex="0" role="region" aria-label="Code: the version is extracted, not pinned twice"><code>backend/go.mod
+  require example.com/engine vX.Y.Z
        |
-       v   extracted at build time, never typed by hand
-frontend build    compiles engine vX.Y.Z to WebAssembly</code></pre></figure>
+       v   extracted at build time,
+           never typed by hand
+frontend build
+  compiles engine vX.Y.Z
+  to WebAssembly</code></pre></figure>
           <p>What matters is what is absent: no second pin in a frontend config for someone to forget during a backend upgrade. Upgrading is one change in one file, and the browser artifact follows. If extraction fails, the build fails loudly. A build that cannot prove which engine it embedded should not produce a preview anyone trusts. The same principle holds in any stack: a lockfile or manifest you already trust, with the browser build derived from it. Derivation beats discipline, because discipline has weekends off.</p>
           <h2>Advisory preview, authoritative server</h2>
           <p>None of this changes who is in charge. The preview is advisory. The server validates again on save, with the same engine, and its answer counts. That covers the honest cases too: a wrong device clock, a tab open through a deploy, a cached engine one version behind a server that just shipped.</p>
